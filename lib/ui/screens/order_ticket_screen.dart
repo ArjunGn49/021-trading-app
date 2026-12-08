@@ -83,7 +83,6 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     final qty = int.tryParse(_quantityController.text) ?? 0;
     final orderValue = qty * ltp;
     final isBuy = _side == OrderSide.buy;
-    final primaryColor = isBuy ? const Color(0xFF00B386) : Colors.red.shade700;
 
     return Scaffold(
       appBar: AppBar(
@@ -100,12 +99,12 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Buy/Sell Toggle Tabs (Groww style)
+                    // Buy/Sell Toggle Tabs
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
+                        color: const Color(0xFF1E222D),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: const Color(0xFF2A3447)),
                       ),
                       child: Row(
                         children: [
@@ -115,7 +114,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: isBuy ? const Color(0xFF00B386) : Colors.transparent,
+                                  color: isBuy ? Colors.green.shade700 : Colors.transparent,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
@@ -123,7 +122,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: isBuy ? Colors.white : Colors.grey.shade600,
+                                    color: isBuy ? Colors.white : Colors.grey,
                                   ),
                                 ),
                               ),
@@ -143,7 +142,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: !isBuy ? Colors.white : Colors.grey.shade600,
+                                    color: !isBuy ? Colors.white : Colors.grey,
                                   ),
                                 ),
                               ),
@@ -158,9 +157,9 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     Container(
                       padding: const EdgeInsets.all(16.0),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: const Color(0xFF1E222D),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: const Color(0xFF2A3447)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -168,27 +167,27 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(quote.symbol, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              Text(quote.symbol, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                               const SizedBox(height: 2),
-                              Text(Stock.fromSymbol(quote.symbol)?.name ?? '', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                              Text(Stock.fromSymbol(quote.symbol)?.name ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
                             ],
                           ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                               const SizedBox(height: 2),
                               Row(
                                 children: [
                                   Icon(
                                     quote.change >= 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                                    color: quote.change >= 0 ? const Color(0xFF00B386) : Colors.red.shade700,
+                                    color: quote.change >= 0 ? Colors.greenAccent : Colors.redAccent,
                                     size: 18,
                                   ),
                                   Text(
                                     '${quote.change.abs().toStringAsFixed(2)} (${quote.changePercent.abs().toStringAsFixed(2)}%)',
                                     style: TextStyle(
-                                      color: quote.change >= 0 ? const Color(0xFF00B386) : Colors.red.shade700,
+                                      color: quote.change >= 0 ? Colors.greenAccent : Colors.redAccent,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12,
                                     ),
@@ -203,29 +202,29 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     const SizedBox(height: 20),
 
                     // Quantity Input Section
-                    const Text('Quantity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+                    const Text('Quantity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _quantityController,
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderSide: const BorderSide(color: Color(0xFF2A3447)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderSide: const BorderSide(color: Color(0xFF2A3447)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: primaryColor, width: 2),
+                          borderSide: const BorderSide(color: Color(0xFF2962FF), width: 2),
                         ),
                         contentPadding: const EdgeInsets.symmetric(vertical: 14),
                         filled: true,
-                        fillColor: Colors.grey.shade50,
+                        fillColor: const Color(0xFF1E222D),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -246,25 +245,25 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     Container(
                       padding: const EdgeInsets.all(16.0),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
+                        color: const Color(0xFF1E222D),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: const Color(0xFF2A3447)),
                       ),
                       child: Column(
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Required Amount', style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-                              Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              const Text('Required Amount', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                              Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                             ],
                           ),
-                          const Divider(height: 20),
+                          const Divider(height: 20, color: Color(0xFF2A3447)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Available Balance', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                              Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+                              const Text('Available Balance', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                              Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70)),
                             ],
                           ),
                           if (holding != null) ...[
@@ -272,8 +271,8 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Available Quantity to Sell', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                                Text('${holding.quantity} shares', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+                                const Text('Available Quantity to Sell', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                Text('${holding.quantity} shares', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70)),
                               ],
                             ),
                           ],
@@ -286,15 +285,15 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.05),
+                          color: Colors.red.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                          border: Border.all(color: Colors.red.withValues(alpha: 0.5)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: Colors.red, size: 18),
+                            const Icon(Icons.error_outline, color: Colors.redAccent, size: 18),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(_errorText!, style: const TextStyle(color: Colors.red, fontSize: 13))),
+                            Expanded(child: Text(_errorText!, style: const TextStyle(color: Colors.redAccent, fontSize: 13))),
                           ],
                         ),
                       ),
@@ -308,7 +307,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
+                          backgroundColor: _side == OrderSide.buy ? Colors.green.shade700 : Colors.red.shade700,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           elevation: 0,
@@ -316,7 +315,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                         ),
                         onPressed: () => _validateAndSubmit(ltp),
                         child: Text(
-                          '${isBuy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} SHARES',
+                          '${_side == OrderSide.buy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} SHARES',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -334,8 +333,8 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
   Widget _buildQuickAddButton(String label, int delta) {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.black87,
-        side: BorderSide(color: Colors.grey.shade300),
+        foregroundColor: Colors.white70,
+        side: const BorderSide(color: Color(0xFF2A3447)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),

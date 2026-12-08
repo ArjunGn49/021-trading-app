@@ -18,36 +18,37 @@ class TickbookApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseTheme = ThemeData.light(useMaterial3: true);
+    final baseTheme = ThemeData.dark(useMaterial3: true);
     return MaterialApp(
-      title: 'Tickbook',
+      title: '021 Trading',
       debugShowCheckedModeBanner: false,
       theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF00B386), // Groww Signature Green
-          primary: const Color(0xFF00B386),
-          brightness: Brightness.light,
+          seedColor: const Color(0xFF2962FF), // Electric Blue accent
+          primary: const Color(0xFF2962FF),
+          surface: const Color(0xFF1E222D), // Lighter dark cards
+          brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: Colors.white,
-        canvasColor: Colors.white,
-        cardColor: Colors.white,
+        scaffoldBackgroundColor: const Color(0xFF121826), // Deep navy / charcoal background
+        canvasColor: const Color(0xFF121826),
+        cardColor: const Color(0xFF1E222D),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
+          backgroundColor: Color(0xFF121826),
+          foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFF00B386).withValues(alpha: 0.15),
+          backgroundColor: const Color(0xFF1E222D),
+          indicatorColor: const Color(0xFF2962FF).withValues(alpha: 0.2),
           labelTextStyle: WidgetStateProperty.all(
-            const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Colors.white70),
           ),
         ),
         textTheme: baseTheme.textTheme.apply(
           fontFamily: GoogleFonts.inter().fontFamily,
-          bodyColor: Colors.black87,
-          displayColor: Colors.black87,
+          bodyColor: Colors.white,
+          displayColor: Colors.white,
         ),
       ),
       home: const HomeScreen(),

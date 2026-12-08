@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'market_overview_screen.dart';
 import 'watchlist_screen.dart';
 import 'portfolio_screen.dart';
-import 'market_overview_screen.dart';
+import 'order_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,9 +15,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
   final List<Widget> _screens = [
-    const WatchlistScreen(),
     const MarketOverviewScreen(),
+    const WatchlistScreen(),
     const PortfolioScreen(),
+    const OrderHistoryScreen(),
   ];
 
   @override
@@ -32,16 +34,24 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.list_alt),
-            label: 'Watchlist',
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(Icons.analytics),
+            label: 'Market',
           ),
           NavigationDestination(
-            icon: Icon(Icons.analytics_outlined),
-            label: 'Markets',
+            icon: Icon(Icons.list_alt_outlined),
+            selectedIcon: Icon(Icons.list_alt),
+            label: 'Watchlists',
           ),
           NavigationDestination(
             icon: Icon(Icons.pie_chart_outline),
+            selectedIcon: Icon(Icons.pie_chart),
             label: 'Portfolio',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Orders',
           ),
         ],
       ),

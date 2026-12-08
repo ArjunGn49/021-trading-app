@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/watchlist.dart';
 import '../services/storage_service.dart';
 
@@ -107,5 +108,17 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
       return w;
     }).toList();
     _persist();
+  }
+
+  Future<void> resetToDefault() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    state = [
+      Watchlist(
+        id: _uuid.v4(),
+        name: 'My Watchlist',
+        symbols: ['RELIANCE', 'TCS', 'HDFCBANK'],
+      )
+    ];
   }
 }

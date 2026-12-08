@@ -65,7 +65,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
 
     final totalPnl = currentTotalValue - totalInvested;
     final totalPnlPercent = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0.0;
-    final totalColor = totalPnl >= 0 ? const Color(0xFF00B386) : Colors.red.shade700;
+    final totalColor = totalPnl >= 0 ? Colors.greenAccent : Colors.redAccent;
 
     return Scaffold(
       appBar: AppBar(
@@ -98,16 +98,9 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
             child: Container(
               padding: const EdgeInsets.all(20.0),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                color: const Color(0xFF1E222D),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF2A3447)),
               ),
               child: Column(
                 children: [
@@ -117,15 +110,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Current Value', style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+                          const Text('Current Value', style: TextStyle(color: Colors.grey, fontSize: 13)),
                           const SizedBox(height: 4),
-                          Text('₹${currentTotalValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
+                          Text('₹${currentTotalValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                         ],
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('Total Returns (P&L)', style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+                          const Text('Total Returns (P&L)', style: TextStyle(color: Colors.grey, fontSize: 13)),
                           const SizedBox(height: 4),
                           Row(
                             children: [
@@ -146,7 +139,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Divider(height: 1),
+                  const Divider(height: 1, color: Color(0xFF2A3447)),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -154,17 +147,17 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Invested', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                          const Text('Invested', style: TextStyle(color: Colors.grey, fontSize: 12)),
                           const SizedBox(height: 2),
-                          Text('₹${totalInvested.toStringAsFixed(2)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+                          Text('₹${totalInvested.toStringAsFixed(2)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                         ],
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('Wallet Balance', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                          const Text('Wallet Balance', style: TextStyle(color: Colors.grey, fontSize: 12)),
                           const SizedBox(height: 2),
-                          Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+                          Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                         ],
                       ),
                     ],
@@ -179,7 +172,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 'Holdings (${enrichedHoldings.length})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
               ),
             ),
           ),
@@ -189,19 +182,19 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.pie_chart_outline_rounded, size: 64, color: Colors.grey.shade300),
+                        Icon(Icons.pie_chart_outline_rounded, size: 64, color: Colors.grey.shade700),
                         const SizedBox(height: 12),
-                        Text('No stocks in your portfolio yet.', style: TextStyle(fontSize: 15, color: Colors.grey.shade500)),
+                        const Text('No stocks in your portfolio yet.', style: TextStyle(fontSize: 15, color: Colors.grey)),
                       ],
                     ),
                   )
                 : ListView.separated(
                     itemCount: enrichedHoldings.length,
-                    separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+                    separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFF2A3447)),
                     itemBuilder: (context, index) {
                       final h = enrichedHoldings[index];
                       final isPositive = h.pnl >= 0;
-                      final pnlColor = isPositive ? const Color(0xFF00B386) : Colors.red.shade700;
+                      final pnlColor = isPositive ? Colors.greenAccent : Colors.redAccent;
                       return InkWell(
                         onTap: () {
                           Navigator.push(context, MaterialPageRoute(
@@ -213,12 +206,12 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                           child: Row(
                             children: [
                               Container(
-                                width: 42,
-                                height: 42,
+                                width: 40,
+                                height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
+                                  color: const Color(0xFF1E222D),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.grey.shade200),
+                                  border: Border.all(color: const Color(0xFF2A3447)),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
@@ -228,7 +221,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                                     errorBuilder: (context, error, stackTrace) => Center(
                                       child: Text(
                                         h.symbol[0],
-                                        style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                                       ),
                                     ),
                                   ),
@@ -239,21 +232,21 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(h.symbol, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87)),
+                                    Text(h.symbol, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white)),
                                     const SizedBox(height: 2),
-                                    Text('${h.quantity} Qty • Avg. ₹${h.avgPrice.toStringAsFixed(2)}', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                                    Text('${h.quantity} Qty • Avg. ₹${h.avgPrice.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                   ],
                                 ),
                               ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text('₹${h.currentValue.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87)),
+                                  Text('₹${h.currentValue.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white)),
                                   const SizedBox(height: 4),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: pnlColor.withValues(alpha: 0.1),
+                                      color: pnlColor.withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(

@@ -45,8 +45,8 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
   void _triggerFlash(PriceDirection direction) {
     if (direction == PriceDirection.same) return;
     final color = direction == PriceDirection.up
-        ? const Color(0xFF00B386).withValues(alpha: 0.15)
-        : Colors.red.withValues(alpha: 0.15);
+        ? Colors.green.withValues(alpha: 0.25)
+        : Colors.red.withValues(alpha: 0.25);
 
     setState(() {
       _flashColor = color;
@@ -72,22 +72,20 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
     });
 
     final isPositive = quote.change >= 0;
-    final changeColor = isPositive
-        ? const Color(0xFF00B386) // Groww Green
-        : const Color(0xFFD32F2F);
+    final changeColor = isPositive ? Colors.greenAccent : Colors.redAccent;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      color: _flashColor ?? Colors.white,
+      color: _flashColor ?? Colors.transparent,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Colors.grey.shade100, width: 1),
+                bottom: BorderSide(color: Color(0xFF2A3447), width: 1),
               ),
             ),
             child: Row(
@@ -97,12 +95,12 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                   const SizedBox(width: 8),
                 ],
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: const Color(0xFF1E222D),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.grey.shade200),
+                    border: Border.all(color: const Color(0xFF2A3447)),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
@@ -112,7 +110,7 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                       errorBuilder: (context, error, stackTrace) => Center(
                         child: Text(
                           quote.symbol[0],
-                          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                         ),
                       ),
                     ),
@@ -125,12 +123,12 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                     children: [
                       Text(
                         quote.symbol,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         Stock.fromSymbol(quote.symbol)?.name ?? '',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -145,14 +143,14 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
-                        color: Colors.black87,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: changeColor.withValues(alpha: 0.1),
+                        color: changeColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -169,7 +167,7 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                 if (widget.onDelete != null) ...[
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: Icon(Icons.close, size: 18, color: Colors.grey.shade400),
+                    icon: const Icon(Icons.close, size: 18, color: Colors.grey),
                     onPressed: widget.onDelete,
                     tooltip: 'Remove',
                     constraints: const BoxConstraints(),
