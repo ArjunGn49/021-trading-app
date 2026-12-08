@@ -4,11 +4,13 @@ class Stock {
   final String symbol;
   final String name;
   final double basePrice;
+  final String domain;
 
   const Stock({
     required this.symbol,
     required this.name,
     required this.basePrice,
+    required this.domain,
   });
 
   static const List<String> availableStocks = [
@@ -25,16 +27,16 @@ class Stock {
   ];
 
   static const List<Stock> availableStocksList = [
-    Stock(symbol: 'RELIANCE', name: 'Reliance Industries', basePrice: 2950.0),
-    Stock(symbol: 'TCS', name: 'Tata Consultancy Services', basePrice: 4150.0),
-    Stock(symbol: 'INFY', name: 'Infosys Ltd', basePrice: 1650.0),
-    Stock(symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', basePrice: 1450.0),
-    Stock(symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', basePrice: 1050.0),
-    Stock(symbol: 'SBIN', name: 'State Bank of India', basePrice: 750.0),
-    Stock(symbol: 'ITC', name: 'ITC Ltd', basePrice: 450.0),
-    Stock(symbol: 'LT', name: 'Larsen & Toubro', basePrice: 3450.0),
-    Stock(symbol: 'BHARTIARTL', name: 'Bharti Airtel', basePrice: 1200.0),
-    Stock(symbol: 'AXISBANK', name: 'Axis Bank Ltd', basePrice: 1100.0),
+    Stock(symbol: 'RELIANCE', name: 'Reliance Industries', basePrice: 2950.0, domain: 'ril.com'),
+    Stock(symbol: 'TCS', name: 'Tata Consultancy Services', basePrice: 4150.0, domain: 'tcs.com'),
+    Stock(symbol: 'INFY', name: 'Infosys Ltd', basePrice: 1650.0, domain: 'infosys.com'),
+    Stock(symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', basePrice: 1450.0, domain: 'hdfcbank.com'),
+    Stock(symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', basePrice: 1050.0, domain: 'icicibank.com'),
+    Stock(symbol: 'SBIN', name: 'State Bank of India', basePrice: 750.0, domain: 'sbi.co.in'),
+    Stock(symbol: 'ITC', name: 'ITC Ltd', basePrice: 450.0, domain: 'itcportal.com'),
+    Stock(symbol: 'LT', name: 'Larsen & Toubro', basePrice: 3450.0, domain: 'larsentoubro.com'),
+    Stock(symbol: 'BHARTIARTL', name: 'Bharti Airtel', basePrice: 1200.0, domain: 'airtel.in'),
+    Stock(symbol: 'AXISBANK', name: 'Axis Bank Ltd', basePrice: 1100.0, domain: 'axisbank.com'),
   ];
 
   static Stock? fromSymbol(String symbol) {
@@ -82,7 +84,7 @@ class StockQuote {
 
   factory StockQuote.initialSymbol(String symbol) {
     final stock = Stock.fromSymbol(symbol) ??
-        Stock(symbol: symbol, name: symbol, basePrice: 1000.0);
+        Stock(symbol: symbol, name: symbol, basePrice: 1000.0, domain: '');
     return StockQuote.initial(stock);
   }
 

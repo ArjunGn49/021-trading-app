@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
+import '../../models/stock.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../providers/market_provider.dart';
 import 'order_history_screen.dart';
@@ -142,6 +145,37 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                       final isPositive = h.pnl >= 0;
                       final pnlColor = isPositive ? Colors.green : Colors.red;
                       return ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: CachedNetworkImage(
+                            imageUrl: 'https://logo.clearbit.com/${Stock.fromSymbol(h.symbol)?.domain ?? ''}',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.contain,
+                            placeholder: (context, url) => Container(
+                              width: 40,
+                              height: 40,
+                              color: Colors.grey.shade800,
+                              child: Center(
+                                child: Text(
+                                  h.symbol[0],
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                            errorWidget: (context, url, error) => Container(
+                              width: 40,
+                              height: 40,
+                              color: Colors.grey.shade800,
+                              child: Center(
+                                child: Text(
+                                  h.symbol[0],
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

@@ -39,6 +39,7 @@ dependencies:
   intl: ^0.20.3
   uuid: ^4.6.0
   state_notifier: ^1.0.0
+  cached_network_image: ^4.1.1
 
 dev_dependencies:
   flutter_test:
