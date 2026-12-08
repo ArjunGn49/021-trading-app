@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../models/stock.dart';
 import '../providers/market_provider.dart';
@@ -107,16 +106,10 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: CachedNetworkImage(
-                      imageUrl: 'https://logo.clearbit.com/${Stock.fromSymbol(quote.symbol)?.domain ?? ''}',
+                    child: Image.network(
+                      'https://logo.clearbit.com/${Stock.fromSymbol(quote.symbol)?.domain ?? ''}',
                       fit: BoxFit.contain,
-                      placeholder: (context, url) => Center(
-                        child: Text(
-                          quote.symbol[0],
-                          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Center(
+                      errorBuilder: (context, error, stackTrace) => Center(
                         child: Text(
                           quote.symbol[0],
                           style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
