@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/order.dart';
+import '../../models/stock.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../providers/market_provider.dart';
-
 import 'order_confirmation_screen.dart';
 
 class OrderTicketScreen extends ConsumerStatefulWidget {
@@ -25,6 +25,15 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
   void dispose() {
     _quantityController.dispose();
     super.dispose();
+  }
+
+  void _incrementQty(int delta) {
+    final current = int.tryParse(_quantityController.text) ?? 0;
+    final next = (current + delta).clamp(1, 100000);
+    setState(() {
+      _quantityController.text = next.toString();
+      _errorText = null;
+    });
   }
 
   void _validateAndSubmit(double ltp) {
@@ -73,9 +82,14 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     final ltp = quote.ltp;
     final qty = int.tryParse(_quantityController.text) ?? 0;
     final orderValue = qty * ltp;
-    
+    final isBuy = _side == OrderSide.buy;
+    final primaryColor = isBuy ? const Color(0xFF00B386) : Colors.red.shade700;
+
     return Scaffold(
-      appBar: AppBar(title: Text('Order: ${widget.symbol}')),
+      appBar: AppBar(
+        title: Text('${isBuy ? 'Buy' : 'Sell'} ${quote.symbol}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        elevation: 0,
+      ),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -86,130 +100,224 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(quote.symbol, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      quote.change >= 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                                      color: quote.change >= 0 ? Colors.green : Colors.red,
-                                      size: 20,
-                                    ),
-                                    Text(
-                                      '${quote.change.abs().toStringAsFixed(2)} (${quote.changePercent.abs().toStringAsFixed(2)}%)',
-                                      style: TextStyle(color: quote.change >= 0 ? Colors.green : Colors.red, fontSize: 16),
-                                    ),
-                                  ],
+                    // Buy/Sell Toggle Tabs (Groww style)
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setState(() => _side = OrderSide.buy),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: isBuy ? const Color(0xFF00B386) : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                              ],
+                                child: Text(
+                                  'BUY',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: isBuy ? Colors.white : Colors.grey.shade600,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setState(() => _side = OrderSide.sell),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: !isBuy ? Colors.red.shade700 : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  'SELL',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: !isBuy ? Colors.white : Colors.grey.shade600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    SegmentedButton<OrderSide>(
-                      segments: const [
-                        ButtonSegment(value: OrderSide.buy, label: Text('Buy', style: TextStyle(color: Colors.green))),
-                        ButtonSegment(value: OrderSide.sell, label: Text('Sell', style: TextStyle(color: Colors.red))),
-                      ],
-                      selected: {_side},
-                      onSelectionChanged: (set) => setState(() => _side = set.first),
+                    const SizedBox(height: 20),
+
+                    // Stock Header Card
+                    Container(
+                      padding: const EdgeInsets.all(16.0),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(quote.symbol, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              const SizedBox(height: 2),
+                              Text(Stock.fromSymbol(quote.symbol)?.name ?? '', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Icon(
+                                    quote.change >= 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                                    color: quote.change >= 0 ? const Color(0xFF00B386) : Colors.red.shade700,
+                                    size: 18,
+                                  ),
+                                  Text(
+                                    '${quote.change.abs().toStringAsFixed(2)} (${quote.changePercent.abs().toStringAsFixed(2)}%)',
+                                    style: TextStyle(
+                                      color: quote.change >= 0 ? const Color(0xFF00B386) : Colors.red.shade700,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+
+                    // Quantity Input Section
+                    const Text('Quantity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+                    const SizedBox(height: 8),
                     TextField(
                       controller: _quantityController,
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                       decoration: InputDecoration(
-                        labelText: 'Quantity',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 20),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: primaryColor, width: 2),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        filled: true,
+                        fillColor: Colors.grey.shade50,
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
-                    const SizedBox(height: 24),
-                    Card(
-                      elevation: 0,
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Order Value:', style: TextStyle(fontSize: 16)),
-                                Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            const Divider(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Wallet Balance:', style: TextStyle(color: Colors.grey[400])),
-                                Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: TextStyle(color: Colors.grey[400])),
-                              ],
-                            ),
-                            if (holding != null) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Current Holding:', style: TextStyle(color: Colors.grey[400])),
-                                  Text('${holding.quantity} qty', style: TextStyle(color: Colors.grey[400])),
-                                ],
-                              ),
+                    const SizedBox(height: 8),
+                    // Quick add buttons (+1, +5, +10, +50)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildQuickAddButton('+1', 1),
+                        _buildQuickAddButton('+5', 5),
+                        _buildQuickAddButton('+10', 10),
+                        _buildQuickAddButton('+50', 50),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Order Summary Card
+                    Container(
+                      padding: const EdgeInsets.all(16.0),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Required Amount', style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                              Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
                             ],
+                          ),
+                          const Divider(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Available Balance', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                              Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+                            ],
+                          ),
+                          if (holding != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Available Quantity to Sell', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                                Text('${holding.quantity} shares', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+                              ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
+
                     if (_errorText != null) ...[
                       const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.1),
+                          color: Colors.red.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red.withValues(alpha: 0.5)),
+                          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: Colors.red),
+                            const Icon(Icons.error_outline, color: Colors.red, size: 18),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(_errorText!, style: const TextStyle(color: Colors.red))),
+                            Expanded(child: Text(_errorText!, style: const TextStyle(color: Colors.red, fontSize: 13))),
                           ],
                         ),
                       ),
                     ],
+
                     const Spacer(),
+                    const SizedBox(height: 20),
+
+                    // Bottom Action Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _side == OrderSide.buy ? Colors.green.shade600 : Colors.red.shade600,
+                          backgroundColor: primaryColor,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () => _validateAndSubmit(ltp),
                         child: Text(
-                          '${_side == OrderSide.buy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} ${widget.symbol}',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          '${isBuy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} SHARES',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -220,6 +328,19 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildQuickAddButton(String label, int delta) {
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.black87,
+        side: BorderSide(color: Colors.grey.shade300),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      onPressed: () => _incrementQty(delta),
+      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
     );
   }
 }
