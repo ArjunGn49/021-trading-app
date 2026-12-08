@@ -76,7 +76,9 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       color: _flashColor ?? Colors.transparent,
-      child: ListTile(
+      child: Material(
+        color: Colors.transparent,
+        child: ListTile(
         onTap: widget.onTap,
         leading: widget.showDragHandle
             ? const Icon(Icons.drag_handle, color: Colors.grey)
