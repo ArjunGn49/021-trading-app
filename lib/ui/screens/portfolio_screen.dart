@@ -70,7 +70,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Portfolio'),
+        title: const Text('Portfolio', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
@@ -94,57 +94,106 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       ),
       body: Column(
         children: [
-          Container(
+          Padding(
             padding: const EdgeInsets.all(16.0),
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
                   children: [
-                    const Text('Wallet Balance:', style: TextStyle(fontSize: 16)),
-                    Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Invested:', style: TextStyle(fontSize: 16)),
-                    Text('₹${totalInvested.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16)),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Current Value:', style: TextStyle(fontSize: 16)),
-                    Text('₹${currentTotalValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-                const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Total P&L:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    Text(
-                      '${totalPnl >= 0 ? '+' : ''}₹${totalPnl.toStringAsFixed(2)} (${totalPnlPercent.toStringAsFixed(2)}%)',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: totalColor),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Wallet Balance', style: TextStyle(color: Colors.grey.shade400, fontSize: 14)),
+                            const SizedBox(height: 4),
+                            Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('Current Value', style: TextStyle(color: Colors.grey.shade400, fontSize: 14)),
+                            const SizedBox(height: 4),
+                            Text('₹${currentTotalValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Total Invested', style: TextStyle(color: Colors.grey.shade400, fontSize: 14)),
+                            const SizedBox(height: 4),
+                            Text('₹${totalInvested.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('Total P&L', style: TextStyle(color: Colors.grey.shade400, fontSize: 14)),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  totalPnl >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                                  color: totalColor,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '₹${totalPnl.abs().toStringAsFixed(2)} (${totalPnlPercent.abs().toStringAsFixed(2)}%)',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: totalColor),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Your Holdings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
           ),
           Expanded(
             child: enrichedHoldings.isEmpty
-                ? const Center(child: Text('No holdings yet. Buy some stocks!'))
-                : ListView.builder(
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.account_balance_wallet_outlined, size: 64, color: Colors.grey.shade600),
+                        const SizedBox(height: 16),
+                        Text('No holdings yet.', style: TextStyle(fontSize: 18, color: Colors.grey.shade400)),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
                     itemCount: enrichedHoldings.length,
+                    separatorBuilder: (context, index) => const Divider(height: 1, indent: 16, endIndent: 16),
                     itemBuilder: (context, index) {
                       final h = enrichedHoldings[index];
                       final isPositive = h.pnl >= 0;
-                      final pnlColor = isPositive ? Colors.green : Colors.red;
+                      final pnlColor = isPositive ? Colors.green.shade500 : Colors.red.shade500;
                       return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                         leading: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: CachedNetworkImage(
@@ -179,19 +228,32 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(h.symbol, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            Text('₹${h.currentValue.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(h.symbol, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            Text('₹${h.currentValue.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           ],
                         ),
-                        subtitle: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('${h.quantity} qty @ ₹${h.avgPrice.toStringAsFixed(2)}'),
-                            Text(
-                              '${isPositive ? '+' : ''}₹${h.pnl.toStringAsFixed(2)} (${h.pnlPercent.toStringAsFixed(2)}%)',
-                              style: TextStyle(color: pnlColor),
-                            ),
-                          ],
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${h.quantity} @ ₹${h.avgPrice.toStringAsFixed(2)}',
+                                style: TextStyle(color: Colors.grey.shade400),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: pnlColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  '${isPositive ? '+' : '-'}₹${h.pnl.abs().toStringAsFixed(2)} (${isPositive ? '+' : ''}${h.pnlPercent.toStringAsFixed(2)}%)',
+                                  style: TextStyle(color: pnlColor, fontWeight: FontWeight.w600, fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         onTap: () {
                           Navigator.push(context, MaterialPageRoute(

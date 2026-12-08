@@ -76,86 +76,145 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     
     return Scaffold(
       appBar: AppBar(title: Text('Order: ${widget.symbol}')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(quote.symbol, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    Text(
-                      '${quote.change >= 0 ? '+' : ''}${quote.change.toStringAsFixed(2)} (${quote.changePercent.toStringAsFixed(2)}%)',
-                      style: TextStyle(color: quote.change >= 0 ? Colors.green : Colors.red, fontSize: 16),
+                    Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(quote.symbol, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('₹${ltp.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      quote.change >= 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                                      color: quote.change >= 0 ? Colors.green : Colors.red,
+                                      size: 20,
+                                    ),
+                                    Text(
+                                      '${quote.change.abs().toStringAsFixed(2)} (${quote.changePercent.abs().toStringAsFixed(2)}%)',
+                                      style: TextStyle(color: quote.change >= 0 ? Colors.green : Colors.red, fontSize: 16),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SegmentedButton<OrderSide>(
+                      segments: const [
+                        ButtonSegment(value: OrderSide.buy, label: Text('Buy', style: TextStyle(color: Colors.green))),
+                        ButtonSegment(value: OrderSide.sell, label: Text('Sell', style: TextStyle(color: Colors.red))),
+                      ],
+                      selected: {_side},
+                      onSelectionChanged: (set) => setState(() => _side = set.first),
+                    ),
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: _quantityController,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      decoration: InputDecoration(
+                        labelText: 'Quantity',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 20),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 24),
+                    Card(
+                      elevation: 0,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Order Value:', style: TextStyle(fontSize: 16)),
+                                Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                            const Divider(height: 24),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Wallet Balance:', style: TextStyle(color: Colors.grey[400])),
+                                Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: TextStyle(color: Colors.grey[400])),
+                              ],
+                            ),
+                            if (holding != null) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Current Holding:', style: TextStyle(color: Colors.grey[400])),
+                                  Text('${holding.quantity} qty', style: TextStyle(color: Colors.grey[400])),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_errorText != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.red.withValues(alpha: 0.5)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.error_outline, color: Colors.red),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(_errorText!, style: const TextStyle(color: Colors.red))),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _side == OrderSide.buy ? Colors.green.shade600 : Colors.red.shade600,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () => _validateAndSubmit(ltp),
+                        child: Text(
+                          '${_side == OrderSide.buy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} ${widget.symbol}',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            SegmentedButton<OrderSide>(
-              segments: const [
-                ButtonSegment(value: OrderSide.buy, label: Text('Buy', style: TextStyle(color: Colors.green))),
-                ButtonSegment(value: OrderSide.sell, label: Text('Sell', style: TextStyle(color: Colors.red))),
-              ],
-              selected: {_side},
-              onSelectionChanged: (set) => setState(() => _side = set.first),
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _quantityController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Quantity',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Order Value:', style: TextStyle(fontSize: 16)),
-                Text('₹${orderValue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Wallet Balance:', style: TextStyle(color: Colors.grey[600])),
-                Text('₹${portfolioState.walletBalance.toStringAsFixed(2)}', style: TextStyle(color: Colors.grey[600])),
-              ],
-            ),
-            if (holding != null) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Current Holding:', style: TextStyle(color: Colors.grey[600])),
-                  Text('${holding.quantity} qty', style: TextStyle(color: Colors.grey[600])),
-                ],
-              ),
-            ],
-            if (_errorText != null) ...[
-              const SizedBox(height: 16),
-              Text(_errorText!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-            ],
-            const Spacer(),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _side == OrderSide.buy ? Colors.green : Colors.red,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              onPressed: () => _validateAndSubmit(ltp),
-              child: Text(
-                '${_side == OrderSide.buy ? 'BUY' : 'SELL'} ${qty > 0 ? qty : ''} ${widget.symbol}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],
