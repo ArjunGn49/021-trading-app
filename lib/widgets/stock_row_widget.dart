@@ -46,8 +46,8 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
   void _triggerFlash(PriceDirection direction) {
     if (direction == PriceDirection.same) return;
     final color = direction == PriceDirection.up
-        ? Colors.green.withValues(alpha: 0.25)
-        : Colors.red.withValues(alpha: 0.25);
+        ? const Color(0xFF00B386).withValues(alpha: 0.15)
+        : Colors.red.withValues(alpha: 0.15);
 
     setState(() {
       _flashColor = color;
@@ -74,112 +74,117 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
 
     final isPositive = quote.change >= 0;
     final changeColor = isPositive
-        ? Colors.green.shade700
-        : Colors.red.shade700;
+        ? const Color(0xFF00B386) // Groww Green
+        : const Color(0xFFD32F2F);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      color: _flashColor ?? Colors.transparent,
+      color: _flashColor ?? Colors.white,
       child: Material(
         color: Colors.transparent,
-        child: ListTile(
+        child: InkWell(
           onTap: widget.onTap,
-          leading: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.showDragHandle)
-                const Padding(
-                  padding: EdgeInsets.only(right: 8.0),
-                  child: Icon(Icons.drag_handle, color: Colors.grey),
-                ),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: CachedNetworkImage(
-                  imageUrl: 'https://logo.clearbit.com/${Stock.fromSymbol(quote.symbol)?.domain ?? ''}',
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => Container(
-                    width: 40,
-                    height: 40,
-                    color: Colors.grey.shade800,
-                    child: Center(
-                      child: Text(
-                        quote.symbol[0],
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    width: 40,
-                    height: 40,
-                    color: Colors.grey.shade800,
-                    child: Center(
-                      child: Text(
-                        quote.symbol[0],
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.grey.shade100, width: 1),
               ),
-            ],
-          ),
-          title: Text(
-            quote.symbol,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          subtitle: Text(
-            Stock.fromSymbol(quote.symbol)?.name ?? '',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '₹${quote.ltp.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+            ),
+            child: Row(
+              children: [
+                if (widget.showDragHandle) ...[
+                  const Icon(Icons.drag_handle, color: Colors.grey, size: 20),
+                  const SizedBox(width: 8),
+                ],
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.grey.shade200),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: CachedNetworkImage(
+                      imageUrl: 'https://logo.clearbit.com/${Stock.fromSymbol(quote.symbol)?.domain ?? ''}',
+                      fit: BoxFit.contain,
+                      placeholder: (context, url) => Center(
+                        child: Text(
+                          quote.symbol[0],
+                          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Center(
+                        child: Text(
+                          quote.symbol[0],
+                          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        isPositive
-                            ? Icons.arrow_drop_up
-                            : Icons.arrow_drop_down,
-                        color: changeColor,
-                        size: 20,
-                      ),
                       Text(
+                        quote.symbol,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        Stock.fromSymbol(quote.symbol)?.name ?? '',
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '₹${quote.ltp.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: changeColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
                         '${isPositive ? '+' : ''}${quote.change.toStringAsFixed(2)} (${isPositive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%)',
                         style: TextStyle(
                           color: changeColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                          fontSize: 11,
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                if (widget.onDelete != null) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(Icons.close, size: 18, color: Colors.grey.shade400),
+                    onPressed: widget.onDelete,
+                    tooltip: 'Remove',
+                    constraints: const BoxConstraints(),
+                    padding: EdgeInsets.zero,
                   ),
                 ],
-              ),
-              if (widget.onDelete != null) ...[
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Icons.close, size: 18, color: Colors.grey),
-                  onPressed: widget.onDelete,
-                  tooltip: 'Remove from watchlist',
-                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
