@@ -18,15 +18,18 @@ class TickbookApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseTheme = ThemeData.dark(useMaterial3: true);
+    final baseTheme = ThemeData.light(useMaterial3: true);
     return MaterialApp(
       title: 'Tickbook',
       debugShowCheckedModeBanner: false,
       theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blueAccent,
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
         ),
+        scaffoldBackgroundColor: Colors.white,
+        canvasColor: Colors.white,
+        cardColor: Colors.white,
         textTheme: baseTheme.textTheme.apply(
           fontFamily: GoogleFonts.inter().fontFamily,
         ),
