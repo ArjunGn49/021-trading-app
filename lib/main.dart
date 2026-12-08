@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'ui/screens/home_screen.dart';
 
 void main() async {
@@ -17,13 +18,17 @@ class TickbookApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final baseTheme = ThemeData.dark(useMaterial3: true);
     return MaterialApp(
       title: 'Tickbook',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
+      theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blueAccent,
           brightness: Brightness.dark,
+        ),
+        textTheme: baseTheme.textTheme.apply(
+          fontFamily: GoogleFonts.inter().fontFamily,
         ),
       ),
       home: const HomeScreen(),
