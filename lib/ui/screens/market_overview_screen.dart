@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/stock.dart';
 import '../../widgets/stock_row_widget.dart';
-import 'order_ticket_screen.dart';
+import 'stock_detail_screen.dart';
 import 'settings_debug_screen.dart';
 
 class MarketOverviewScreen extends ConsumerStatefulWidget {
@@ -125,7 +125,7 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => OrderTicketScreen(symbol: symbol),
+                              builder: (_) => StockDetailScreen(symbol: symbol),
                             ),
                           );
                         },

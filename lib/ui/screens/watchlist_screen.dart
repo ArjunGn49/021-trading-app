@@ -4,7 +4,7 @@ import '../../models/watchlist.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../models/stock.dart';
 import '../../widgets/stock_row_widget.dart';
-import 'order_ticket_screen.dart';
+import 'stock_detail_screen.dart';
 
 class WatchlistScreen extends ConsumerStatefulWidget {
   const WatchlistScreen({super.key});
@@ -35,10 +35,11 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         title: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: _selectedWatchlistId,
+            dropdownColor: const Color(0xFF1E222D),
             items: watchlists.map((w) {
               return DropdownMenuItem(
                 value: w.id,
-                child: Text(w.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                child: Text(w.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               );
             }).toList(),
             onChanged: (val) {
@@ -52,6 +53,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () => _showAddStockDialog(context, currentWatchlist.id),
+            tooltip: 'Add Stock',
           ),
           PopupMenuButton<String>(
             onSelected: (action) {
@@ -73,7 +75,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         ],
       ),
       body: currentWatchlist.symbols.isEmpty
-          ? const Center(child: Text('Empty Watchlist. Add some stocks!'))
+          ? const Center(child: Text('Empty Watchlist. Add some stocks!', style: TextStyle(color: Colors.grey)))
           : ReorderableListView.builder(
               itemCount: currentWatchlist.symbols.length,
               onReorderItem: (oldIndex, newIndex) {
@@ -101,7 +103,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => OrderTicketScreen(symbol: symbol),
+                          builder: (_) => StockDetailScreen(symbol: symbol),
                         ),
                       );
                     },
@@ -118,6 +120,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
   void _showAddStockDialog(BuildContext context, String watchlistId) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: const Color(0xFF1E222D),
       builder: (context) {
         return Consumer(
           builder: (context, ref, _) {
@@ -125,18 +128,35 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
             final current = watchlists.firstWhere((w) => w.id == watchlistId);
             final unadded = Stock.availableStocks.where((s) => !current.symbols.contains(s)).toList();
             
-            return ListView.builder(
-              itemCount: unadded.length,
-              itemBuilder: (context, index) {
-                final symbol = unadded[index];
-                return ListTile(
-                  title: Text(symbol),
-                  onTap: () {
-                    ref.read(watchlistsProvider.notifier).addStock(watchlistId, symbol);
-                    Navigator.pop(context);
-                  },
-                );
-              },
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Add Stock to Watchlist', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: unadded.isEmpty
+                        ? const Center(child: Text('All available stocks added!', style: TextStyle(color: Colors.grey)))
+                        : ListView.builder(
+                            itemCount: unadded.length,
+                            itemBuilder: (context, index) {
+                              final symbol = unadded[index];
+                              final stock = Stock.fromSymbol(symbol);
+                              return ListTile(
+                                title: Text(symbol, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                                subtitle: Text(stock?.name ?? '', style: const TextStyle(color: Colors.grey)),
+                                trailing: const Icon(Icons.add_circle_outline, color: Color(0xFF2962FF)),
+                                onTap: () {
+                                  ref.read(watchlistsProvider.notifier).addStock(watchlistId, symbol);
+                                  Navigator.pop(context);
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -149,10 +169,16 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('New Watchlist'),
-        content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(hintText: 'Name')),
+        backgroundColor: const Color(0xFF1E222D),
+        title: const Text('New Watchlist', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'Watchlist Name', hintStyle: TextStyle(color: Colors.grey)),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
           TextButton(
             onPressed: () {
               if (controller.text.isNotEmpty) {
@@ -160,7 +186,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Create'),
+            child: const Text('Create', style: TextStyle(color: Color(0xFF2962FF))),
           ),
         ],
       ),
@@ -172,10 +198,16 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename Watchlist'),
-        content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(hintText: 'Name')),
+        backgroundColor: const Color(0xFF1E222D),
+        title: const Text('Rename Watchlist', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'Watchlist Name', hintStyle: TextStyle(color: Colors.grey)),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
           TextButton(
             onPressed: () {
               if (controller.text.isNotEmpty) {
@@ -183,7 +215,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Save'),
+            child: const Text('Save', style: TextStyle(color: Color(0xFF2962FF))),
           ),
         ],
       ),
