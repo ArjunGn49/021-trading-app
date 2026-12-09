@@ -64,7 +64,13 @@ void main() {
     // Portfolio (now with 1 holding) & Orders tabs
     await tester.tap(find.text('Portfolio'));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('RELIANCE'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Holdings (1)'), findsOneWidget);
+    expect(find.text('RELIANCE'), findsOneWidget);
 
     await tester.tap(find.text('Orders'));
     await tester.pump();
