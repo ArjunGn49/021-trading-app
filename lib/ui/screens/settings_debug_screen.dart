@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../providers/watchlist_provider.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/stock_chart_widget.dart';
 
 class SettingsDebugScreen extends ConsumerWidget {
@@ -197,12 +198,18 @@ class SettingsDebugScreen extends ConsumerWidget {
 
           _buildSectionHeader('About'),
           _buildMinimalCard(
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: const Row(
               children: [
-                Text('021 Trading', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
-                SizedBox(height: 2),
-                Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                AppLogo(size: 36),
+                SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('021 Trading', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+                    SizedBox(height: 2),
+                    Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                  ],
+                ),
               ],
             ),
           ),

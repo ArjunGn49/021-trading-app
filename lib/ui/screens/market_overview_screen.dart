@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/stock_row_widget.dart';
 import 'stock_detail_screen.dart';
 import 'settings_debug_screen.dart';
@@ -41,9 +42,16 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          '021 Trading',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -0.5),
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppLogo(size: 26),
+            SizedBox(width: 10),
+            Text(
+              '021 Trading',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 21, letterSpacing: -0.5),
+            ),
+          ],
         ),
         actions: [
           IconButton(

@@ -12,44 +12,43 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('TickbookApp navigates across all 4 tabs and opens ticket from watchlist', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: TickbookApp(),
-      ),
-    );
-    await tester.pump();
+  testWidgets(
+    'TickbookApp navigates across all 4 tabs and opens ticket from watchlist',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const ProviderScope(child: TickbookApp()));
+      await tester.pump();
 
-    // Market tab is shown initially
-    expect(find.text('021 Trading'), findsOneWidget);
-    expect(find.text('RELIANCE'), findsOneWidget);
+      // Market tab is shown initially
+      expect(find.text('021 Trading'), findsOneWidget);
+      expect(find.text('RELIANCE'), findsOneWidget);
 
-    // Navigate to Watchlists tab
-    await tester.tap(find.text('Watchlists'));
-    await tester.pump();
-    expect(find.text('My Watchlist'), findsOneWidget);
+      // Navigate to Watchlists tab
+      await tester.tap(find.text('Watchlists'));
+      await tester.pump();
+      expect(find.text('My Watchlist'), findsOneWidget);
 
-    // Tapping a watchlist row opens OrderTicketScreen directly
-    await tester.tap(find.text('RELIANCE'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Buy RELIANCE'), findsOneWidget);
+      // Tapping a watchlist row opens OrderTicketScreen directly
+      await tester.tap(find.text('RELIANCE'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Buy RELIANCE'), findsOneWidget);
 
-    // Close OrderTicketScreen via AppBar back button
-    await tester.tap(find.byType(BackButton));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      // Close OrderTicketScreen via AppBar back button
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Navigate to Portfolio tab
-    await tester.tap(find.text('Portfolio'));
-    await tester.pump();
-    expect(find.text('No stocks in your portfolio yet.'), findsOneWidget);
+      // Navigate to Portfolio tab
+      await tester.tap(find.text('Portfolio'));
+      await tester.pump();
+      expect(find.text('No stocks in your portfolio yet.'), findsOneWidget);
 
-    // Navigate to Orders tab
-    await tester.tap(find.text('Orders'));
-    await tester.pump();
-    expect(find.text('No orders yet.'), findsOneWidget);
-  });
+      // Navigate to Orders tab
+      await tester.tap(find.text('Orders'));
+      await tester.pump();
+      expect(find.text('No orders yet.'), findsOneWidget);
+    },
+  );
 
   test('PortfolioNotifier validates and executes buy/sell orders with exact paise math', () async {
     SharedPreferences.setMockInitialValues({});
@@ -60,11 +59,20 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     // Reject zero/negative quantity
-    expect(notifier.validateOrder('RELIANCE', OrderSide.buy, 0, 2950.0), isNotNull);
-    expect(notifier.validateOrder('RELIANCE', OrderSide.buy, -2, 2950.0), isNotNull);
+    expect(
+      notifier.validateOrder('RELIANCE', OrderSide.buy, 0, 2950.0),
+      isNotNull,
+    );
+    expect(
+      notifier.validateOrder('RELIANCE', OrderSide.buy, -2, 2950.0),
+      isNotNull,
+    );
 
     // Reject insufficient balance
-    expect(notifier.validateOrder('RELIANCE', OrderSide.buy, 1000, 2950.0), isNotNull);
+    expect(
+      notifier.validateOrder('RELIANCE', OrderSide.buy, 1000, 2950.0),
+      isNotNull,
+    );
 
     // Execute valid buy
     final buyOrder = notifier.placeOrder(
@@ -82,7 +90,10 @@ void main() {
     expect(state.holdings.first.averagePrice, 2950.25);
 
     // Reject selling more than held
-    expect(notifier.validateOrder('RELIANCE', OrderSide.sell, 3, 3000.0), isNotNull);
+    expect(
+      notifier.validateOrder('RELIANCE', OrderSide.sell, 3, 3000.0),
+      isNotNull,
+    );
 
     // Execute full sell removes holding
     final sellOrder = notifier.placeOrder(
@@ -106,10 +117,34 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     // Buy 2 @ 1000.00, then 2 @ 1200.00 -> avg 1100.00, qty 4
-    expect(notifier1.placeOrder(symbol: 'TCS', side: OrderSide.buy, quantity: 2, ltp: 1000.0), isNotNull);
-    expect(notifier1.placeOrder(symbol: 'TCS', side: OrderSide.buy, quantity: 2, ltp: 1200.0), isNotNull);
+    expect(
+      notifier1.placeOrder(
+        symbol: 'TCS',
+        side: OrderSide.buy,
+        quantity: 2,
+        ltp: 1000.0,
+      ),
+      isNotNull,
+    );
+    expect(
+      notifier1.placeOrder(
+        symbol: 'TCS',
+        side: OrderSide.buy,
+        quantity: 2,
+        ltp: 1200.0,
+      ),
+      isNotNull,
+    );
     // Partial sell 1 @ 1300.00 -> qty 3, avg still 1100.00
-    expect(notifier1.placeOrder(symbol: 'TCS', side: OrderSide.sell, quantity: 1, ltp: 1300.0), isNotNull);
+    expect(
+      notifier1.placeOrder(
+        symbol: 'TCS',
+        side: OrderSide.sell,
+        quantity: 1,
+        ltp: 1300.0,
+      ),
+      isNotNull,
+    );
 
     await Future<void>.delayed(const Duration(milliseconds: 50));
     container1.dispose();
@@ -161,7 +196,9 @@ void main() {
     expect(restored[1].symbols, ['TCS', 'INFY']);
 
     // Delete second watchlist
-    container2.read(watchlistsProvider.notifier).deleteWatchlist(restored[1].id);
+    container2
+        .read(watchlistsProvider.notifier)
+        .deleteWatchlist(restored[1].id);
     expect(container2.read(watchlistsProvider).length, 1);
   });
 }
