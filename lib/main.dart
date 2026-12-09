@@ -108,7 +108,7 @@ class TickbookApp extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         textTheme: baseTheme.textTheme.apply(
-          fontFamily: GoogleFonts.roboto().fontFamily,
+          fontFamily: GoogleFonts.inter().fontFamily,
           bodyColor: ink,
           displayColor: ink,
         ),

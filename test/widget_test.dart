@@ -19,7 +19,7 @@ void main() {
       await tester.pump();
 
       // Market tab is shown initially
-      expect(find.text('021 Trading'), findsOneWidget);
+      expect(find.text('Tickbook'), findsOneWidget);
       expect(find.text('RELIANCE'), findsOneWidget);
 
       // Navigate to Watchlists tab
