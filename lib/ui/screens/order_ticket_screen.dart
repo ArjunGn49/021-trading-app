@@ -336,14 +336,20 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Required Amount', style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
-                              Text(
-                                '₹${orderValue.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0F172A),
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              const Expanded(
+                                child: Text('Required Amount', style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  '₹${orderValue.toStringAsFixed(2)}',
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0F172A),
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ),
                             ],
@@ -355,14 +361,20 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Available Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                              Text(
-                                '₹${portfolioState.walletBalance.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF334155),
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              const Expanded(
+                                child: Text('Available Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  '₹${portfolioState.walletBalance.toStringAsFixed(2)}',
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF334155),
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ),
                             ],
@@ -371,14 +383,20 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Available Quantity to Sell', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                              Text(
-                                '${holding?.quantity ?? 0} shares',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF334155),
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              const Expanded(
+                                child: Text('Available Quantity to Sell', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  '${holding?.quantity ?? 0} shares',
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF334155),
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ),
                             ],
