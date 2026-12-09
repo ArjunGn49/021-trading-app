@@ -22,8 +22,8 @@ class TradeOrder {
       id: json['id'] as String,
       symbol: json['symbol'] as String,
       side: OrderSide.values.firstWhere((e) => e.toString() == json['side']),
-      quantity: json['quantity'] as int,
-      price: json['price'] as double,
+      quantity: (json['quantity'] as num).toInt(),
+      price: (json['price'] as num).toDouble(),
       timestamp: DateTime.parse(json['timestamp'] as String),
     );
   }

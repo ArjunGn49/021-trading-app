@@ -23,7 +23,9 @@ class MarketFeedService {
   int get ticksPerSecond => _ticksPerSecond;
 
   void setTickRate(int tps) {
-    _ticksPerSecond = tps.clamp(1, 100);
+    final clamped = tps.clamp(1, 100);
+    if (_ticksPerSecond == clamped && _timer != null) return;
+    _ticksPerSecond = clamped;
     _restartFeed();
   }
 

@@ -27,6 +27,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
 
   Future<void> _loadState() async {
     final watchlists = await _storage.loadWatchlists();
+    if (!ref.mounted) return;
     if (watchlists.isNotEmpty) {
       state = watchlists;
     } else {
@@ -41,23 +42,28 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   Future<void> _persist() async {
-    await _storage.saveWatchlists(state);
+    final currentState = state;
+    await _storage.saveWatchlists(currentState);
   }
 
-  void createWatchlist(String name) {
+  String createWatchlist(String name) {
+    final trimmed = name.trim();
     final newWatchlist = Watchlist(
       id: _uuid.v4(),
-      name: name,
+      name: trimmed.isEmpty ? 'Watchlist ${state.length + 1}' : trimmed,
       symbols: [],
     );
     state = [...state, newWatchlist];
     _persist();
+    return newWatchlist.id;
   }
 
   void renameWatchlist(String id, String newName) {
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty) return;
     state = state.map((w) {
       if (w.id == id) {
-        return w.copyWith(name: newName);
+        return w.copyWith(name: trimmed);
       }
       return w;
     }).toList();
@@ -93,16 +99,16 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
     _persist();
   }
 
-  void reorderStocks(String listId, int oldIndex, int newIndex) {
+  void reorderStocks(String listId, int oldIndex, int newIndex, {bool adjustForRemoval = false}) {
     state = state.map((w) {
       if (w.id == listId) {
         final symbols = List<String>.from(w.symbols);
         var actualNewIndex = newIndex;
-        if (oldIndex < newIndex) {
+        if (adjustForRemoval && oldIndex < newIndex) {
           actualNewIndex -= 1;
         }
         final item = symbols.removeAt(oldIndex);
-        symbols.insert(actualNewIndex, item);
+        symbols.insert(actualNewIndex.clamp(0, symbols.length), item);
         return w.copyWith(symbols: symbols);
       }
       return w;
@@ -113,6 +119,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   Future<void> resetToDefault() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    if (!ref.mounted) return;
     state = [
       Watchlist(
         id: _uuid.v4(),
@@ -120,5 +127,6 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
         symbols: ['RELIANCE', 'TCS', 'HDFCBANK'],
       )
     ];
+    await _persist();
   }
 }

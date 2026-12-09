@@ -29,7 +29,7 @@ class Holding {
 
   factory Holding.fromJson(Map<String, dynamic> json) => Holding(
         symbol: json['symbol'] as String,
-        quantity: json['quantity'] as int,
-        averagePrice: json['averagePrice'] as double,
+        quantity: (json['quantity'] as num).toInt(),
+        averagePrice: (json['averagePrice'] as num).toDouble(),
       );
 }
