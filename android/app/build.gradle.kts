@@ -38,6 +38,26 @@ android {
     }
 }
 
+base {
+    archivesName.set("tickbook-v${flutter.versionName}")
+}
+
+listOf("Debug", "Profile", "Release").forEach { buildType ->
+    val modeDirName = buildType.lowercase()
+    tasks.matching { it.name == "assemble$buildType" }.configureEach {
+        val apkSourceDir = layout.buildDirectory.dir("outputs/apk/$modeDirName")
+        val flutterApkDir = layout.buildDirectory.dir("outputs/flutter-apk")
+        doLast {
+            val srcDir = apkSourceDir.get().asFile
+            val dstDir = flutterApkDir.get().asFile
+            dstDir.mkdirs()
+            srcDir.listFiles { file -> file.extension == "apk" }?.forEach { apkFile ->
+                apkFile.copyTo(File(dstDir, apkFile.name), overwrite = true)
+            }
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
