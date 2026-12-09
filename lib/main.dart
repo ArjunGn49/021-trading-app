@@ -69,14 +69,14 @@ class TickbookApp extends StatelessWidget {
           }),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
-              return const TextStyle(
+              return GoogleFonts.inter(
                 fontWeight: FontWeight.w600,
                 fontSize: 11,
                 color: accent,
                 letterSpacing: 0.1,
               );
             }
-            return const TextStyle(
+            return GoogleFonts.inter(
               fontWeight: FontWeight.w500,
               fontSize: 11,
               color: muted,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/order.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
-import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 import 'order_confirmation_screen.dart';
 
@@ -145,17 +145,17 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
             children: [
               Text(
                 quote.symbol,
-                style: const TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 Stock.fromSymbol(quote.symbol)?.name ?? '',
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF64748B)),
               ),
             ],
           ),
@@ -166,17 +166,17 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
           children: [
             Text(
               '₹${ltp.toStringAsFixed(2)}',
-              style: const TextStyle(
+              style: GoogleFonts.inter(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
-                fontFeatures: [FontFeature.tabularFigures()],
+                color: const Color(0xFF0F172A),
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 2),
             Text(
               '${quote.change >= 0 ? '+' : '-'}${quote.change.abs().toStringAsFixed(2)} (${quote.change >= 0 ? '+' : '-'}${quote.changePercent.abs().toStringAsFixed(2)}%)',
-              style: TextStyle(
+              style: GoogleFonts.inter(
                 color: quoteColor,
                 fontWeight: FontWeight.w500,
                 fontSize: 12,
@@ -197,9 +197,9 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            const Text(
+            Text(
               'Quantity',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
             ),
             Wrap(
               spacing: 6,
@@ -218,11 +218,11 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
           controller: _quantityController,
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
-            fontFeatures: [FontFeature.tabularFigures()],
+            color: const Color(0xFF0F172A),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
           decoration: InputDecoration(
             border: OutlineInputBorder(
@@ -328,7 +328,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                   Expanded(
                     child: Text(
                       _errorText!,
-                      style: const TextStyle(color: Color(0xFFDC2626), fontSize: 12, fontWeight: FontWeight.w500),
+                      style: GoogleFonts.inter(color: const Color(0xFFDC2626), fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -349,7 +349,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
         onPressed: _validateAndSubmit,
         child: Text(
           '${isBuy ? 'BUY' : 'SELL'}${qty > 0 ? ' $qty' : ''} SHARES',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -360,102 +360,40 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
         titleSpacing: 0,
         title: Text(
           '${isBuy ? 'Buy' : 'Sell'} ${quote.symbol}',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final hPad = ResponsiveLayout.horizontalPadding(width);
-            final isTwoPane = width >= 760;
-
-            if (isTwoPane) {
-              return SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            stockHeader,
-                            const SizedBox(height: 16),
-                            Expanded(
-                              child: StockChartWidget(symbol: widget.symbol),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 24),
-                      SizedBox(
-                        width: (width * 0.4).clamp(320.0, 420.0),
-                        child: CustomScrollView(
-                          slivers: [
-                            SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  sideSwitcher,
-                                  const SizedBox(height: 16),
-                                  quantitySection,
-                                  const SizedBox(height: 16),
-                                  summaryCard,
-                                  errorBanner,
-                                  const Spacer(),
-                                  const SizedBox(height: 16),
-                                  submitButton,
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            return SizedBox(
-              width: double.infinity,
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          sideSwitcher,
-                          const SizedBox(height: 16),
-                          stockHeader,
-                          const SizedBox(height: 16),
-                          StockChartWidget(
-                            symbol: widget.symbol,
-                            height: MediaQuery.sizeOf(context).height < 620 ? 170 : 205,
-                          ),
-                          const SizedBox(height: 18),
-                          quantitySection,
-                          const SizedBox(height: 16),
-                          summaryCard,
-                          errorBanner,
-                          const Spacer(),
-                          const SizedBox(height: 16),
-                          submitButton,
-                        ],
-                      ),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    sideSwitcher,
+                    const SizedBox(height: 16),
+                    stockHeader,
+                    const SizedBox(height: 16),
+                    StockChartWidget(
+                      symbol: widget.symbol,
+                      height: MediaQuery.sizeOf(context).height < 620 ? 170 : 205,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 18),
+                    quantitySection,
+                    const SizedBox(height: 16),
+                    summaryCard,
+                    errorBanner,
+                    const Spacer(),
+                    const SizedBox(height: 16),
+                    submitButton,
+                  ],
+                ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
@@ -472,10 +410,10 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
         ),
         child: Text(
           label,
-          style: const TextStyle(
+          style: GoogleFonts.inter(
             fontWeight: FontWeight.w600,
             fontSize: 12,
-            color: Color(0xFF334155),
+            color: const Color(0xFF334155),
           ),
         ),
       ),
@@ -509,7 +447,7 @@ class _SideTab extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isSelected ? Colors.white : const Color(0xFF64748B),
@@ -541,7 +479,7 @@ class _SummaryRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(color: const Color(0xFF64748B), fontSize: isBold ? 13 : 12),
+            style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: isBold ? 13 : 12),
           ),
         ),
         const SizedBox(width: 8),
@@ -549,7 +487,7 @@ class _SummaryRow extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: isBold ? 16 : 13,
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
               color: valueColor ?? (isBold ? const Color(0xFF0F172A) : const Color(0xFF334155)),

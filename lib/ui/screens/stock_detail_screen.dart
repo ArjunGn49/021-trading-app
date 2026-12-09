@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/order.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/watchlist_provider.dart';
-import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 import 'order_ticket_screen.dart';
 
@@ -38,7 +38,7 @@ class StockDetailScreen extends ConsumerWidget {
                   child: Text(
                     quote.symbol,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -48,12 +48,12 @@ class StockDetailScreen extends ConsumerWidget {
                     color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
+                  child: Text(
                     'NSE',
-                    style: TextStyle(
+                    style: GoogleFonts.inter(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -62,7 +62,7 @@ class StockDetailScreen extends ConsumerWidget {
             Text(
               stock?.name ?? '',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF64748B)),
             ),
           ],
         ),
@@ -95,9 +95,6 @@ class StockDetailScreen extends ConsumerWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final hPad = ResponsiveLayout.horizontalPadding(width);
-            final isTwoPane = width >= 760;
             final isCompactHeight = constraints.maxHeight < 460;
 
             final priceHeader = Column(
@@ -105,12 +102,12 @@ class StockDetailScreen extends ConsumerWidget {
               children: [
                 Text(
                   '₹${quote.ltp.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: GoogleFonts.inter(
                     fontSize: 32,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: const Color(0xFF0F172A),
                     letterSpacing: -0.8,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -127,7 +124,7 @@ class StockDetailScreen extends ConsumerWidget {
                       ),
                       child: Text(
                         '${isPositive ? '+' : ''}₹${quote.change.toStringAsFixed(2)} (${isPositive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%)',
-                        style: TextStyle(
+                        style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: chartColor,
@@ -137,10 +134,10 @@ class StockDetailScreen extends ConsumerWidget {
                     ),
                     Text(
                       'Prev Close ₹${quote.previousClose.toStringAsFixed(2)}',
-                      style: const TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 12,
-                        color: Color(0xFF64748B),
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: const Color(0xFF64748B),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -170,7 +167,7 @@ class StockDetailScreen extends ConsumerWidget {
                         ),
                       );
                     },
-                    child: const Text('Buy', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: Text('Buy', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -194,92 +191,41 @@ class StockDetailScreen extends ConsumerWidget {
                         ),
                       );
                     },
-                    child: const Text('Sell', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: Text('Sell', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
             );
 
-            if (isTwoPane) {
-              return SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: StockChartWidget(symbol: symbol),
-                      ),
-                      const SizedBox(width: 24),
-                      SizedBox(
-                        width: (width * 0.34).clamp(270.0, 360.0),
-                        child: CustomScrollView(
-                          slivers: [
-                            SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF8FAFC),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFECEEF2)),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    priceHeader,
-                                    const Spacer(),
-                                    const SizedBox(height: 20),
-                                    actionButtons,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
             if (isCompactHeight) {
-              return SizedBox(
-                width: double.infinity,
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      priceHeader,
-                      const SizedBox(height: 16),
-                      StockChartWidget(symbol: symbol, height: 220),
-                      const SizedBox(height: 16),
-                      actionButtons,
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            return SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     priceHeader,
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: StockChartWidget(symbol: symbol),
-                    ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
+                    StockChartWidget(symbol: symbol, height: 220),
+                    const SizedBox(height: 16),
                     actionButtons,
                   ],
                 ),
+              );
+            }
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  priceHeader,
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: StockChartWidget(symbol: symbol),
+                  ),
+                  const SizedBox(height: 20),
+                  actionButtons,
+                ],
               ),
             );
           },

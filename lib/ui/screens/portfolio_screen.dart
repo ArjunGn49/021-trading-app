@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
-import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_avatar.dart';
 import 'order_history_screen.dart';
 import 'order_ticket_screen.dart';
@@ -52,14 +52,14 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
+          Expanded(
             child: Text(
               'Holdings ($count)',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
+                color: const Color(0xFF0F172A),
                 letterSpacing: -0.2,
               ),
             ),
@@ -82,10 +82,10 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                   const SizedBox(width: 5),
                   Text(
                     _sortLabel(_sortOption),
-                    style: const TextStyle(
+                    style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF334155),
+                      color: const Color(0xFF334155),
                     ),
                   ),
                 ],
@@ -121,15 +121,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                 child: const Icon(Icons.pie_chart_outline_rounded, size: 32, color: Color(0xFF2563EB)),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'No stocks in your portfolio yet.',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Place a buy order from Market or Watchlists to track live P&L and allocation.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF64748B)),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -229,9 +229,9 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Portfolio',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -0.5),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -0.5),
         ),
         actions: [
           IconButton(
@@ -250,85 +250,34 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           const SizedBox(width: 6),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final hPad = ResponsiveLayout.horizontalPadding(width);
-          final isTwoPane = width >= 720;
-
-          final summaryCard = _PortfolioSummaryCard(
-            currentTotalValue: currentTotalValue,
-            totalInvested: totalInvested,
-            totalPnl: totalPnl,
-            totalPnlPercent: totalPnlPercent,
-            isPositive: totalPnlPaise >= 0,
-            walletBalance: portfolioState.walletBalance,
-            holdings: enrichedHoldings,
-            currentTotalPaise: currentTotalPaise,
-          );
-
-          if (isTwoPane) {
-            return SizedBox(
-              width: double.infinity,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: (width * 0.38).clamp(310.0, 440.0),
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(hPad, 8, 14, 20),
-                      child: summaryCard,
-                    ),
-                  ),
-                  const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFECEEF2)),
-                  Expanded(
-                    child: CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: _buildHoldingsHeader(enrichedHoldings.length, hPad),
-                          ),
-                        ),
-                        if (enrichedHoldings.isEmpty)
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: _buildEmptyHoldings(hPad),
-                          )
-                        else
-                          _buildHoldingCardsList(enrichedHoldings, currentTotalPaise, hPad),
-                      ],
-                    ),
-                  ),
-                ],
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+              child: _PortfolioSummaryCard(
+                currentTotalValue: currentTotalValue,
+                totalInvested: totalInvested,
+                totalPnl: totalPnl,
+                totalPnlPercent: totalPnlPercent,
+                isPositive: totalPnlPaise >= 0,
+                walletBalance: portfolioState.walletBalance,
+                holdings: enrichedHoldings,
+                currentTotalPaise: currentTotalPaise,
               ),
-            );
-          }
-
-          return SizedBox(
-            width: double.infinity,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 6, hPad, 16),
-                    child: summaryCard,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: _buildHoldingsHeader(enrichedHoldings.length, hPad),
-                ),
-                if (enrichedHoldings.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _buildEmptyHoldings(hPad),
-                  )
-                else
-                  _buildHoldingCardsList(enrichedHoldings, currentTotalPaise, hPad),
-              ],
             ),
-          );
-        },
+          ),
+          SliverToBoxAdapter(
+            child: _buildHoldingsHeader(enrichedHoldings.length, 20),
+          ),
+          if (enrichedHoldings.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _buildEmptyHoldings(20),
+            )
+          else
+            _buildHoldingCardsList(enrichedHoldings, currentTotalPaise, 20),
+        ],
       ),
     );
   }
@@ -399,12 +348,12 @@ class _PortfolioSummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Expanded(
                 child: Text(
                   'Current Value',
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Color(0xFF64748B),
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFF64748B),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -418,11 +367,11 @@ class _PortfolioSummaryCard extends StatelessWidget {
                 ),
                 child: Text(
                   '${(equityRatio * 100).toStringAsFixed(0)}% Invested',
-                  style: const TextStyle(
+                  style: GoogleFonts.inter(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF475569),
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    color: const Color(0xFF475569),
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -439,12 +388,12 @@ class _PortfolioSummaryCard extends StatelessWidget {
               children: [
                 Text(
                   '₹${currentTotalValue.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: GoogleFonts.inter(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: const Color(0xFF0F172A),
                     letterSpacing: -0.7,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 Container(
@@ -466,7 +415,7 @@ class _PortfolioSummaryCard extends StatelessWidget {
                         child: Text(
                           '${totalPnl >= 0 ? '+' : '-'}₹${totalPnl.abs().toStringAsFixed(2)} (${totalPnl >= 0 ? '+' : '-'}${totalPnlPercent.abs().toStringAsFixed(2)}%)',
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: totalColor,
@@ -481,66 +430,58 @@ class _PortfolioSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFECEEF2)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Invested', style: TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-                      const SizedBox(height: 3),
-                      Text(
-                        '₹${totalInvested.toStringAsFixed(2)}',
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Invested', style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 11)),
+                    const SizedBox(height: 3),
+                    Text(
+                      '₹${totalInvested.toStringAsFixed(2)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF0F172A),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Container(width: 1, height: 28, color: const Color(0xFFECEEF2)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text('Wallet Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-                      const SizedBox(height: 3),
-                      Text(
-                        '₹${walletBalance.toStringAsFixed(2)}',
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
+              ),
+              Container(width: 1, height: 28, color: const Color(0xFFECEEF2)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('Wallet Balance', style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 11)),
+                    const SizedBox(height: 3),
+                    Text(
+                      '₹${walletBalance.toStringAsFixed(2)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF0F172A),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (holdings.isNotEmpty && currentTotalPaise > 0) ...[
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Allocation',
-              style: TextStyle(
+              style: GoogleFonts.inter(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF64748B),
+                color: const Color(0xFF64748B),
                 letterSpacing: 0.3,
               ),
             ),
@@ -585,11 +526,11 @@ class _PortfolioSummaryCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       '${h.symbol} ${pct.toStringAsFixed(0)}%',
-                      style: const TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: const Color(0xFF475569),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -651,10 +592,10 @@ class _HoldingCard extends StatelessWidget {
                             children: [
                               Text(
                                 holding.symbol,
-                                style: const TextStyle(
+                                style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
-                                  color: Color(0xFF0F172A),
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
                               Container(
@@ -665,11 +606,11 @@ class _HoldingCard extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '${holding.quantity} Qty',
-                                  style: const TextStyle(
+                                  style: GoogleFonts.inter(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF475569),
-                                    fontFeatures: [FontFeature.tabularFigures()],
+                                    color: const Color(0xFF475569),
+                                    fontFeatures: const [FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ),
@@ -681,14 +622,14 @@ class _HoldingCard extends StatelessWidget {
                               holding.companyName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF64748B)),
                             ),
                           ],
                         ],
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Flexible(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -696,11 +637,11 @@ class _HoldingCard extends StatelessWidget {
                             '₹${holding.currentValue.toStringAsFixed(2)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: GoogleFonts.inter(
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
-                              color: Color(0xFF0F172A),
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: const Color(0xFF0F172A),
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -714,7 +655,7 @@ class _HoldingCard extends StatelessWidget {
                               '${isPositive ? '+' : '-'}₹${holding.pnl.abs().toStringAsFixed(2)} (${isPositive ? '+' : '-'}${holding.pnlPercent.abs().toStringAsFixed(2)}%)',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: GoogleFonts.inter(
                                 color: pnlColor,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 11,
@@ -733,15 +674,15 @@ class _HoldingCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Text(
                         'Avg ₹${holding.avgPrice.toStringAsFixed(2)} · LTP ₹${holding.ltp.toStringAsFixed(2)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: GoogleFonts.inter(
                           fontSize: 12,
-                          color: Color(0xFF64748B),
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: const Color(0xFF64748B),
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -751,11 +692,11 @@ class _HoldingCard extends StatelessWidget {
                       children: [
                         Text(
                           '${weightPercent.toStringAsFixed(1)}% weight',
-                          style: const TextStyle(
+                          style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF94A3B8),
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: const Color(0xFF94A3B8),
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                         const SizedBox(width: 2),

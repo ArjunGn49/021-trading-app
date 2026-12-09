@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../widgets/app_logo.dart';
-import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_row_widget.dart';
 import 'stock_detail_screen.dart';
 import 'settings_debug_screen.dart';
@@ -43,16 +43,16 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppLogo(size: 26),
-            SizedBox(width: 10),
+            const AppLogo(size: 26),
+            const SizedBox(width: 10),
             Flexible(
               child: Text(
                 'Tickbook',
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 21, letterSpacing: -0.5),
+                style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 21, letterSpacing: -0.5),
               ),
             ),
           ],
@@ -68,153 +68,90 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final hPad = ResponsiveLayout.horizontalPadding(width);
-          final columns = ResponsiveLayout.gridColumns(width);
-          final isWideToolbar = width >= 680;
-          final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-          final gridItemExtent = (84.0 * textScale).clamp(84.0, 124.0);
-
-          final searchField = TextField(
-            controller: _searchController,
-            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
-            decoration: InputDecoration(
-              hintText: 'Search stocks...',
-              hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 20),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF94A3B8)),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _searchQuery = '');
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: const Color(0xFFF4F6F8),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 11),
-            ),
-            onChanged: (val) => setState(() => _searchQuery = val),
-          );
-
-          final filterRow = SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildFilterPill('All', _MarketFilter.all),
-                const SizedBox(width: 8),
-                _buildFilterPill('Gainers', _MarketFilter.gainers),
-                const SizedBox(width: 8),
-                _buildFilterPill('Losers', _MarketFilter.losers),
-              ],
-            ),
-          );
-
-          return SizedBox(
-            width: double.infinity,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _NiftyHeaderStrip(horizontalPadding: hPad),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 10),
-                    child: isWideToolbar
-                        ? Row(
-                            children: [
-                              Expanded(child: searchField),
-                              const SizedBox(width: 14),
-                              filterRow,
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              searchField,
-                              const SizedBox(height: 10),
-                              filterRow,
-                            ],
-                          ),
-                  ),
-                ),
-                if (filteredStocks.isEmpty)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text('No matching stocks', style: TextStyle(color: Color(0xFF64748B), fontSize: 14)),
-                      ),
-                    ),
-                  )
-                else if (columns > 1)
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 20),
-                    sliver: SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 10,
-                        mainAxisExtent: gridItemExtent,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final symbol = filteredStocks[index];
-                          return Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xFFECEEF2)),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: StockRowWidget(
-                              key: ValueKey(symbol),
-                              symbol: symbol,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => StockDetailScreen(symbol: symbol),
-                                  ),
-                                );
+      body: CustomScrollView(
+        slivers: [
+          const SliverToBoxAdapter(
+            child: _NiftyHeaderStrip(),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _searchController,
+                    style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Search stocks...',
+                      hintStyle: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 14),
+                      prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 20),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF94A3B8)),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
                               },
-                            ),
-                          );
-                        },
-                        childCount: filteredStocks.length,
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: const Color(0xFFF4F6F8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
                     ),
-                  )
-                else
-                  SliverList.builder(
-                    itemCount: filteredStocks.length,
-                    itemBuilder: (context, index) {
-                      final symbol = filteredStocks[index];
-                      return StockRowWidget(
-                        key: ValueKey(symbol),
-                        symbol: symbol,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => StockDetailScreen(symbol: symbol),
-                            ),
-                          );
-                        },
-                      );
-                    },
+                    onChanged: (val) => setState(() => _searchQuery = val),
                   ),
-              ],
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildFilterPill('All', _MarketFilter.all),
+                        const SizedBox(width: 8),
+                        _buildFilterPill('Gainers', _MarketFilter.gainers),
+                        const SizedBox(width: 8),
+                        _buildFilterPill('Losers', _MarketFilter.losers),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          );
-        },
+          ),
+          if (filteredStocks.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text('No matching stocks', style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 14)),
+                ),
+              ),
+            )
+          else
+            SliverList.builder(
+              itemCount: filteredStocks.length,
+              itemBuilder: (context, index) {
+                final symbol = filteredStocks[index];
+                return StockRowWidget(
+                  key: ValueKey(symbol),
+                  symbol: symbol,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => StockDetailScreen(symbol: symbol),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+        ],
       ),
     );
   }
@@ -231,7 +168,7 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
         ),
         child: Text(
           label,
-          style: TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: isSelected ? Colors.white : const Color(0xFF64748B),
@@ -243,9 +180,7 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
 }
 
 class _NiftyHeaderStrip extends ConsumerWidget {
-  final double horizontalPadding;
-
-  const _NiftyHeaderStrip({required this.horizontalPadding});
+  const _NiftyHeaderStrip();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -254,7 +189,7 @@ class _NiftyHeaderStrip extends ConsumerWidget {
     final niftyColor = niftyPositive ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 4, horizontalPadding, 12),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -274,12 +209,12 @@ class _NiftyHeaderStrip extends ConsumerWidget {
                   decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 7),
-                const Text(
+                Text(
                   'Live NSE',
-                  style: TextStyle(
+                  style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF334155),
+                    color: const Color(0xFF334155),
                   ),
                 ),
               ],
@@ -290,7 +225,7 @@ class _NiftyHeaderStrip extends ConsumerWidget {
                 'NIFTY 50  ${nifty.value.toStringAsFixed(2)} (${niftyPositive ? '+' : ''}${nifty.changePercent.toStringAsFixed(2)}%)',
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: niftyColor,

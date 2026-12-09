@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../models/order.dart';
-import '../../widgets/responsive_layout.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
   final TradeOrder order;
@@ -38,18 +38,18 @@ class OrderConfirmationScreen extends StatelessWidget {
         const SizedBox(height: 20),
         Text(
           '${isBuy ? 'Buy' : 'Sell'} Order Executed',
-          style: const TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: const Color(0xFF0F172A),
             letterSpacing: -0.4,
           ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Market order executed at live price',
-          style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+          style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF64748B)),
           textAlign: TextAlign.center,
         ),
       ],
@@ -99,7 +99,7 @@ class OrderConfirmationScreen extends StatelessWidget {
         },
         child: Text(
           allowBack ? 'Close' : 'Done',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -110,82 +110,34 @@ class OrderConfirmationScreen extends StatelessWidget {
         titleSpacing: allowBack ? 0 : 20,
         title: Text(
           allowBack ? 'Order Details' : 'Order Status',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         automaticallyImplyLeading: allowBack,
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final hPad = ResponsiveLayout.horizontalPadding(width);
-            final isTwoPane = width >= 720;
-
-            if (isTwoPane) {
-              return SizedBox(
-                width: double.infinity,
-                child: CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: EdgeInsets.all(hPad),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              flex: 4,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  statusHeader,
-                                  const SizedBox(height: 28),
-                                  actionButton,
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 28),
-                            Expanded(
-                              flex: 5,
-                              child: detailsCard,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Spacer(),
+                    statusHeader,
+                    const SizedBox(height: 28),
+                    detailsCard,
+                    const Spacer(),
+                    const SizedBox(height: 20),
+                    actionButton,
+                    const SizedBox(height: 8),
                   ],
                 ),
-              );
-            }
-
-            return SizedBox(
-              width: double.infinity,
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: EdgeInsets.all(hPad),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Spacer(),
-                          statusHeader,
-                          const SizedBox(height: 28),
-                          detailsCard,
-                          const Spacer(),
-                          const SizedBox(height: 20),
-                          actionButton,
-                          const SizedBox(height: 8),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
@@ -198,7 +150,7 @@ class OrderConfirmationScreen extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+          child: Text(label, style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF64748B))),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -206,7 +158,7 @@ class OrderConfirmationScreen extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: valueColor ?? const Color(0xFF0F172A),

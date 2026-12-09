@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../models/stock.dart';
@@ -284,11 +285,11 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
               fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
               child: Text(
                 _formatYAxisLabel(value, range),
-                style: const TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: const Color(0xFF64748B),
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             );
@@ -320,11 +321,11 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
               fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
               child: Text(
                 _formatXAxisLabel(_candles[idx].time),
-                style: const TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: const Color(0xFF64748B),
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             );
@@ -407,7 +408,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
                           final timeStr = _formatXAxisLabel(_candles[idx].time);
                           return LineTooltipItem(
                             '$timeStr · ₹${s.y.toStringAsFixed(2)}',
-                            const TextStyle(
+                            GoogleFonts.inter(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
@@ -487,7 +488,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
                         'H ₹${spot.high.toStringAsFixed(2)}\n'
                         'L ₹${spot.low.toStringAsFixed(2)}\n'
                         'C ₹${spot.close.toStringAsFixed(2)}',
-                        textStyle: const TextStyle(
+                        textStyle: GoogleFonts.inter(
                           color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -536,7 +537,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
                           ),
                           child: Text(
                             tf,
-                            style: TextStyle(
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: isSelected ? Colors.white : const Color(0xFF64748B),
@@ -550,12 +551,12 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
               ),
             ),
             if (_timeframe == '1D') ...[
-              const Text(
+              Text(
                 '10m',
-                style: TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF94A3B8),
+                  color: const Color(0xFF94A3B8),
                 ),
               ),
               const SizedBox(width: 8),

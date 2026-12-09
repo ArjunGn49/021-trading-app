@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../widgets/app_logo.dart';
-import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 
 class SettingsDebugScreen extends ConsumerWidget {
@@ -20,13 +20,10 @@ class SettingsDebugScreen extends ConsumerWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         titleSpacing: 0,
-        title: const Text('Settings & Debug', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        title: Text('Settings & Debug', style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18)),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final hPad = ResponsiveLayout.horizontalPadding(width);
-          final isTwoColumn = width >= 720;
+      body: Builder(
+        builder: (context) {
 
           final accountSection = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,19 +33,19 @@ class SettingsDebugScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Flexible(
-                      child: Text('Wallet Balance', style: TextStyle(color: Color(0xFF475569), fontSize: 14)),
+                    Flexible(
+                      child: Text('Wallet Balance', style: GoogleFonts.inter(color: const Color(0xFF475569), fontSize: 14)),
                     ),
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(
                         '₹${portfolio.walletBalance.toStringAsFixed(2)}',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF0F172A),
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF0F172A),
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -69,7 +66,7 @@ class SettingsDebugScreen extends ConsumerWidget {
                   spacing: 12,
                   runSpacing: 10,
                   children: [
-                    const Text('Default Chart', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text('Default Chart', style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
@@ -119,13 +116,13 @@ class SettingsDebugScreen extends ConsumerWidget {
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        const Text('Feed Status', style: TextStyle(color: Color(0xFF475569), fontSize: 14)),
+                        Text('Feed Status', style: GoogleFonts.inter(color: const Color(0xFF475569), fontSize: 14)),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle)),
                             const SizedBox(width: 6),
-                            const Text('Live', style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w600, fontSize: 13)),
+                            Text('Live', style: GoogleFonts.inter(color: const Color(0xFF16A34A), fontWeight: FontWeight.w600, fontSize: 13)),
                           ],
                         ),
                       ],
@@ -137,10 +134,10 @@ class SettingsDebugScreen extends ConsumerWidget {
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        const Text('Tick Rate', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
+                        Text('Tick Rate', style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
                         Text(
                           '$tickRate ticks/sec',
-                          style: const TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w600, fontSize: 13),
+                          style: GoogleFonts.inter(color: const Color(0xFF2563EB), fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ],
                     ),
@@ -179,11 +176,11 @@ class SettingsDebugScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Reset Demo Data', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text('Reset Demo Data', style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Clear saved watchlists, holdings, orders, and reset wallet balance.',
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                      style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12),
                     ),
                     const SizedBox(height: 14),
                     OutlinedButton(
@@ -198,15 +195,15 @@ class SettingsDebugScreen extends ConsumerWidget {
                         showDialog(
                           context: context,
                           builder: (dialogContext) => AlertDialog(
-                            title: const Text('Reset Demo Data?', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
-                            content: const Text(
+                            title: Text('Reset Demo Data?', style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18)),
+                            content: Text(
                               'This will clear all watchlists, portfolio holdings, and order history.',
-                              style: TextStyle(color: Color(0xFF475569), fontSize: 14),
+                              style: GoogleFonts.inter(color: const Color(0xFF475569), fontSize: 14),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(dialogContext),
-                                child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+                                child: Text('Cancel', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
                               ),
                               TextButton(
                                 onPressed: () async {
@@ -221,13 +218,13 @@ class SettingsDebugScreen extends ConsumerWidget {
                                     );
                                   }
                                 },
-                                child: const Text('Reset', style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w600)),
+                                child: Text('Reset', style: GoogleFonts.inter(color: const Color(0xFFDC2626), fontWeight: FontWeight.w600)),
                               ),
                             ],
                           ),
                         );
                       },
-                      child: const Text('Reset Demo Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      child: Text('Reset Demo Data', style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
                     ),
                   ],
                 ),
@@ -240,17 +237,17 @@ class SettingsDebugScreen extends ConsumerWidget {
             children: [
               _buildSectionHeader('About'),
               _buildMinimalCard(
-                child: const Row(
+                child: Row(
                   children: [
-                    AppLogo(size: 36),
-                    SizedBox(width: 12),
+                    const AppLogo(size: 36),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Tickbook', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
-                          SizedBox(height: 2),
-                          Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                          Text('Tickbook', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF0F172A))),
+                          const SizedBox(height: 2),
+                          Text('v1.0.0 · Flutter & Riverpod', style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -260,59 +257,19 @@ class SettingsDebugScreen extends ConsumerWidget {
             ],
           );
 
-          if (isTwoColumn) {
-            return SizedBox(
-              width: double.infinity,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(hPad),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          accountSection,
-                          const SizedBox(height: 24),
-                          preferencesSection,
-                          const SizedBox(height: 24),
-                          aboutSection,
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          feedSection,
-                          const SizedBox(height: 24),
-                          dataSection,
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return SizedBox(
-            width: double.infinity,
-            child: ListView(
-              padding: EdgeInsets.all(hPad),
-              children: [
-                accountSection,
-                const SizedBox(height: 24),
-                preferencesSection,
-                const SizedBox(height: 24),
-                feedSection,
-                const SizedBox(height: 24),
-                dataSection,
-                const SizedBox(height: 24),
-                aboutSection,
-              ],
-            ),
+          return ListView(
+            padding: const EdgeInsets.all(20.0),
+            children: [
+              accountSection,
+              const SizedBox(height: 24),
+              preferencesSection,
+              const SizedBox(height: 24),
+              feedSection,
+              const SizedBox(height: 24),
+              dataSection,
+              const SizedBox(height: 24),
+              aboutSection,
+            ],
           );
         },
       ),
@@ -350,7 +307,7 @@ class SettingsDebugScreen extends ConsumerWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(
+              style: GoogleFonts.inter(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: isSelected ? const Color(0xFF0F172A) : const Color(0xFF64748B),
@@ -379,10 +336,10 @@ class SettingsDebugScreen extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8.0, left: 2.0),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
+        style: GoogleFonts.inter(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF64748B),
+          color: const Color(0xFF64748B),
           letterSpacing: 0.8,
         ),
       ),
@@ -405,7 +362,7 @@ class SettingsDebugScreen extends ConsumerWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isSelected ? Colors.white : const Color(0xFF475569),

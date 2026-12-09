@@ -74,64 +74,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final unseenPortfolioCount = ref.watch(unseenPortfolioCountProvider);
-    final isWide = MediaQuery.sizeOf(context).width >= 600;
-    const accent = Color(0xFF2563EB);
-    const muted = Color(0xFF64748B);
-
-    if (isWide) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        body: Row(
-          children: [
-            NavigationRail(
-              backgroundColor: Colors.white,
-              selectedIndex: _currentIndex,
-              onDestinationSelected: _onDestinationSelected,
-              labelType: NavigationRailLabelType.all,
-              indicatorColor: accent.withValues(alpha: 0.1),
-              selectedIconTheme: const IconThemeData(color: accent, size: 22),
-              unselectedIconTheme: const IconThemeData(color: muted, size: 22),
-              selectedLabelTextStyle: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-                color: accent,
-                letterSpacing: 0.1,
-              ),
-              unselectedLabelTextStyle: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 11,
-                color: muted,
-                letterSpacing: 0.1,
-              ),
-              destinations: [
-                const NavigationRailDestination(
-                  icon: Icon(Icons.show_chart_rounded),
-                  selectedIcon: Icon(Icons.show_chart_rounded),
-                  label: Text('Market'),
-                ),
-                const NavigationRailDestination(
-                  icon: Icon(Icons.bookmark_border_rounded),
-                  selectedIcon: Icon(Icons.bookmark_rounded),
-                  label: Text('Watchlists'),
-                ),
-                NavigationRailDestination(
-                  icon: _buildPortfolioIcon(unseenPortfolioCount, selected: false),
-                  selectedIcon: _buildPortfolioIcon(unseenPortfolioCount, selected: true),
-                  label: const Text('Portfolio'),
-                ),
-                const NavigationRailDestination(
-                  icon: Icon(Icons.receipt_long_outlined),
-                  selectedIcon: Icon(Icons.receipt_long_rounded),
-                  label: Text('Orders'),
-                ),
-              ],
-            ),
-            const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFECEEF2)),
-            Expanded(child: _screens[_currentIndex]),
-          ],
-        ),
-      );
-    }
 
     return Scaffold(
       backgroundColor: Colors.white,

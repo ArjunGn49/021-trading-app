@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/app_logo.dart';
 import 'home_screen.dart';
 
@@ -135,13 +136,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   opacity: _titleOpacity,
                   child: SlideTransition(
                     position: _titleSlide,
-                    child: const Text(
+                    child: Text(
                       'Tickbook',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 30,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
+                        color: const Color(0xFF0F172A),
                         letterSpacing: -0.7,
                       ),
                     ),
@@ -164,13 +165,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 const SizedBox(height: 10),
                 FadeTransition(
                   opacity: _subtitleOpacity,
-                  child: const Text(
+                  child: Text(
                     'Live Market Simulator',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
+                      color: const Color(0xFF64748B),
                       letterSpacing: 0.2,
                     ),
                   ),

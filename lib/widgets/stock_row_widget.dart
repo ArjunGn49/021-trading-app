@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../models/stock.dart';
 import '../providers/market_provider.dart';
@@ -108,17 +109,17 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget> {
                         quote.symbol,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
-                          color: Color(0xFF0F172A),
+                          color: const Color(0xFF0F172A),
                           letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         Stock.fromSymbol(quote.symbol)?.name ?? '',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF64748B)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -136,17 +137,17 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget> {
                       children: [
                         Text(
                           '₹${quote.ltp.toStringAsFixed(2)}',
-                          style: const TextStyle(
+                          style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
-                            color: Color(0xFF0F172A),
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: const Color(0xFF0F172A),
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           '${isPositive ? '+' : ''}${quote.change.toStringAsFixed(2)} (${isPositive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%)',
-                          style: TextStyle(
+                          style: GoogleFonts.inter(
                             color: changeColor,
                             fontWeight: FontWeight.w500,
                             fontSize: 12,

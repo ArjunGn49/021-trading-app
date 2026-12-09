@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class StockAvatar extends StatelessWidget {
   final String symbol;
@@ -36,7 +37,7 @@ class StockAvatar extends StatelessWidget {
       child: Center(
         child: Text(
           letter,
-          style: TextStyle(
+          style: GoogleFonts.inter(
             color: palette.fg,
             fontWeight: FontWeight.w700,
             fontSize: size * 0.4,
