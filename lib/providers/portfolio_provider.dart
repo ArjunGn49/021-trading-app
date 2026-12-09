@@ -37,6 +37,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
 
   late final StorageService _storage;
   final Uuid _uuid = const Uuid();
+  bool _hasLocalMutation = false;
 
   int _toPaise(double amount) => (amount * 100).round();
   double _fromPaise(int paise) => paise / 100.0;
@@ -56,7 +57,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
     final balance = await _storage.loadWalletBalance();
     final holdings = await _storage.loadHoldings();
     final orders = await _storage.loadOrders();
-    if (!ref.mounted) return;
+    if (!ref.mounted || _hasLocalMutation) return;
     state = PortfolioState(
       walletBalance: balance,
       holdings: holdings,
@@ -147,6 +148,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
 
       final updatedOrders = [newOrder, ...state.orders];
 
+      _hasLocalMutation = true;
       state = PortfolioState(
         walletBalance: newBalance,
         holdings: updatedHoldings,
@@ -196,6 +198,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
 
       final updatedOrders = [newOrder, ...state.orders];
 
+      _hasLocalMutation = true;
       state = PortfolioState(
         walletBalance: newBalance,
         holdings: updatedHoldings,
@@ -208,6 +211,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
   }
 
   Future<void> resetToDefault() async {
+    _hasLocalMutation = true;
     state = PortfolioState(
       walletBalance: initialWalletBalance,
       holdings: [],

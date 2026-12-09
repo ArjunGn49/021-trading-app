@@ -5,6 +5,7 @@ import '../../models/order.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/watchlist_provider.dart';
+import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 import 'order_ticket_screen.dart';
 
@@ -33,7 +34,13 @@ class StockDetailScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(quote.symbol, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+                Flexible(
+                  child: Text(
+                    quote.symbol,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -52,7 +59,11 @@ class StockDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            Text(stock?.name ?? '', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              stock?.name ?? '',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
           ],
         ),
         actions: [
@@ -82,62 +93,60 @@ class StockDetailScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Clean Minimal Price Header
-              Text(
-                '₹${quote.ltp.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                  letterSpacing: -0.8,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Row(
+        child: ResponsiveCenter(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompactHeight = constraints.maxHeight < 460;
+
+              final priceHeader = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: chartColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '${isPositive ? '+' : ''}₹${quote.change.toStringAsFixed(2)} (${isPositive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: chartColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Text(
-                    'Prev Close ₹${quote.previousClose.toStringAsFixed(2)}',
+                    '₹${quote.ltp.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF64748B),
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
+                      letterSpacing: -0.8,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: chartColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '${isPositive ? '+' : ''}₹${quote.change.toStringAsFixed(2)} (${isPositive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: chartColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'Prev Close ₹${quote.previousClose.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
-              ),
-              const SizedBox(height: 20),
+              );
 
-              // Interactive Line Graph / Candlestick Chart
-              Expanded(
-                child: StockChartWidget(symbol: symbol),
-              ),
-              const SizedBox(height: 20),
-
-              // Minimal Action Buttons (Buy / Sell)
-              Row(
+              final actionButtons = Row(
                 children: [
                   Expanded(
                     child: ElevatedButton(
@@ -187,8 +196,40 @@ class StockDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-              ),
-            ],
+              );
+
+              if (isCompactHeight) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      priceHeader,
+                      const SizedBox(height: 16),
+                      StockChartWidget(symbol: symbol, height: 220),
+                      const SizedBox(height: 16),
+                      actionButtons,
+                    ],
+                  ),
+                );
+              }
+
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    priceHeader,
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: StockChartWidget(symbol: symbol),
+                    ),
+                    const SizedBox(height: 20),
+                    actionButtons,
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),

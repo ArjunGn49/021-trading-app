@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
+import '../../widgets/responsive_layout.dart';
 import 'order_history_screen.dart';
 import 'order_ticket_screen.dart';
 
@@ -122,104 +123,120 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           const SizedBox(width: 6),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-            child: _PortfolioSummaryCard(
-              currentTotalValue: currentTotalValue,
-              totalInvested: totalInvested,
-              totalPnl: totalPnl,
-              totalPnlPercent: totalPnlPercent,
-              isPositive: totalPnlPaise >= 0,
-              walletBalance: portfolioState.walletBalance,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Holdings (${enrichedHoldings.length})',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+      body: ResponsiveCenter(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                child: _PortfolioSummaryCard(
+                  currentTotalValue: currentTotalValue,
+                  totalInvested: totalInvested,
+                  totalPnl: totalPnl,
+                  totalPnlPercent: totalPnlPercent,
+                  isPositive: totalPnlPaise >= 0,
+                  walletBalance: portfolioState.walletBalance,
                 ),
-                PopupMenuButton<SortOption>(
-                  onSelected: (option) => setState(() => _sortOption = option),
-                  itemBuilder: (_) => _buildSortMenuItems(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFECEEF2)),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Holdings (${enrichedHoldings.length})',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    const SizedBox(width: 8),
+                    PopupMenuButton<SortOption>(
+                      onSelected: (option) => setState(() => _sortOption = option),
+                      itemBuilder: (_) => _buildSortMenuItems(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFECEEF2)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.swap_vert_rounded, size: 14, color: Color(0xFF64748B)),
+                            const SizedBox(width: 4),
+                            Text(
+                              _sortLabel(_sortOption),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (enrichedHoldings.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.swap_vert_rounded, size: 14, color: Color(0xFF64748B)),
-                        const SizedBox(width: 4),
+                        Icon(Icons.pie_chart_outline_rounded, size: 52, color: Color(0xFFCBD5E1)),
+                        SizedBox(height: 12),
                         Text(
-                          _sortLabel(_sortOption),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF334155),
-                          ),
+                          'No stocks in your portfolio yet.',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Place a buy order from Market or Watchlists to track live P&L.',
+                          style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: enrichedHoldings.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 32),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.pie_chart_outline_rounded, size: 52, color: Color(0xFFCBD5E1)),
-                          SizedBox(height: 12),
-                          Text(
-                            'No stocks in your portfolio yet.',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Place a buy order from Market or Watchlists to track live P&L.',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    itemCount: enrichedHoldings.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    itemBuilder: (context, index) {
-                      final holding = enrichedHoldings[index];
-                      return _HoldingRow(
-                        key: ValueKey(holding.symbol),
-                        holding: holding,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => OrderTicketScreen(symbol: holding.symbol),
-                            ),
-                          );
-                        },
+              )
+            else
+              SliverList.separated(
+                itemCount: enrichedHoldings.length,
+                separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                itemBuilder: (context, index) {
+                  final holding = enrichedHoldings[index];
+                  return _HoldingRow(
+                    key: ValueKey(holding.symbol),
+                    holding: holding,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => OrderTicketScreen(symbol: holding.symbol),
+                        ),
                       );
                     },
-                  ),
-          ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -299,39 +316,45 @@ class _PortfolioSummaryCard extends StatelessWidget {
           const Divider(height: 1, color: Color(0xFFECEEF2)),
           const SizedBox(height: 14),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Invested', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '₹${totalInvested.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0F172A),
-                      fontFeatures: [FontFeature.tabularFigures()],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Invested', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '₹${totalInvested.toStringAsFixed(2)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0F172A),
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text('Wallet Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '₹${walletBalance.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0F172A),
-                      fontFeatures: [FontFeature.tabularFigures()],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text('Wallet Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '₹${walletBalance.toStringAsFixed(2)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0F172A),
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -389,25 +412,24 @@ class _HoldingRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
                       children: [
-                        Flexible(
-                          child: Text(
-                            holding.symbol,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                              color: Color(0xFF0F172A),
-                            ),
+                        Text(
+                          holding.symbol,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            color: Color(0xFF0F172A),
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
@@ -434,35 +456,42 @@ class _HoldingRow extends StatelessWidget {
                         color: Color(0xFF64748B),
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '₹${holding.currentValue.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      color: Color(0xFF0F172A),
-                      fontFeatures: [FontFeature.tabularFigures()],
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '₹${holding.currentValue.toStringAsFixed(2)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: Color(0xFF0F172A),
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${isPositive ? '+' : '-'}₹${holding.pnl.abs().toStringAsFixed(2)} (${isPositive ? '+' : '-'}${holding.pnlPercent.abs().toStringAsFixed(2)}%)',
-                    style: TextStyle(
-                      color: pnlColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 12,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    const SizedBox(height: 4),
+                    Text(
+                      '${isPositive ? '+' : '-'}₹${holding.pnl.abs().toStringAsFixed(2)} (${isPositive ? '+' : '-'}${holding.pnlPercent.abs().toStringAsFixed(2)}%)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: pnlColor,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

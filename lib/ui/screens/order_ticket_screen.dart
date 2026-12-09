@@ -5,6 +5,7 @@ import '../../models/order.dart';
 import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
+import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 import 'order_confirmation_screen.dart';
 
@@ -100,15 +101,17 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
         ),
       ),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+        child: ResponsiveCenter(
+          maxWidth: 640,
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                     // Buy / Sell Switcher
                     Container(
                       padding: const EdgeInsets.all(4),
@@ -202,26 +205,28 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     // 10m Line & Candlestick Chart
                     StockChartWidget(
                       symbol: widget.symbol,
-                      height: 205,
+                      height: MediaQuery.sizeOf(context).height < 620 ? 170 : 205,
                     ),
                     const SizedBox(height: 18),
 
                     // Quantity Input
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         const Text(
                           'Quantity',
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                         ),
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
                           children: [
                             _buildQuickAddPill('+1', 1),
-                            const SizedBox(width: 6),
                             _buildQuickAddPill('+5', 5),
-                            const SizedBox(width: 6),
                             _buildQuickAddPill('+10', 10),
-                            const SizedBox(width: 6),
                             _buildQuickAddPill('+50', 50),
                           ],
                         ),
@@ -349,6 +354,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

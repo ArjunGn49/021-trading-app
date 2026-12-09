@@ -223,7 +223,8 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
     return '₹${value.round()}';
   }
 
-  FlTitlesData _buildTitlesData({
+  FlTitlesData _buildTitlesData(
+    BuildContext context, {
     required double minY,
     required double maxY,
   }) {
@@ -231,6 +232,9 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
     final yInterval = range > 0 ? range / 3 : 1.0;
     final total = _candles.length;
     final xInterval = max(1, (total / 4).ceil()).toDouble();
+    final textScaler = MediaQuery.textScalerOf(context);
+    final leftReserved = textScaler.scale(54).clamp(54.0, 82.0);
+    final bottomReserved = textScaler.scale(24).clamp(24.0, 38.0);
 
     return FlTitlesData(
       rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -238,7 +242,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
       leftTitles: AxisTitles(
         sideTitles: SideTitles(
           showTitles: true,
-          reservedSize: 54,
+          reservedSize: leftReserved,
           interval: yInterval,
           getTitlesWidget: (value, meta) {
             if ((value - meta.min).abs() < yInterval * 0.15 && value != meta.min) {
@@ -264,7 +268,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
       bottomTitles: AxisTitles(
         sideTitles: SideTitles(
           showTitles: true,
-          reservedSize: 24,
+          reservedSize: bottomReserved,
           interval: 1,
           getTitlesWidget: (value, meta) {
             if ((value - value.roundToDouble()).abs() > 0.05) {
@@ -332,7 +336,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
     maxY = maxY + pad;
 
     final yGridInterval = (maxY - minY) > 0 ? (maxY - minY) / 3 : 1.0;
-    final titlesData = _buildTitlesData(minY: minY, maxY: maxY);
+    final titlesData = _buildTitlesData(context, minY: minY, maxY: maxY);
 
     final chartBody = Container(
       padding: const EdgeInsets.fromLTRB(6, 14, 14, 8),
@@ -341,97 +345,102 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFECEEF2)),
       ),
-      child: _chartType == StockChartType.line
-          ? LineChart(
-              LineChartData(
-                minX: 0,
-                maxX: (_candles.length - 1).toDouble(),
-                minY: minY,
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: yGridInterval,
-                  getDrawingHorizontalLine: (value) => const FlLine(
-                    color: Color(0xFFF1F5F9),
-                    strokeWidth: 1,
-                  ),
-                ),
-                titlesData: titlesData,
-                borderData: FlBorderData(show: false),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => const Color(0xFF0F172A),
-                    getTooltipItems: (spots) => spots.map((s) {
-                      final idx = s.x.round().clamp(0, _candles.length - 1);
-                      final timeStr = _formatXAxisLabel(_candles[idx].time);
-                      return LineTooltipItem(
-                        '$timeStr · ₹${s.y.toStringAsFixed(2)}',
-                        const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: lineSpots,
-                    isCurved: true,
-                    color: lineColor,
-                    barWidth: 2,
-                    isStrokeCapRound: true,
-                    dotData: const FlDotData(show: false),
-                    belowBarData: BarAreaData(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final plotWidth = max(120.0, constraints.maxWidth - 60);
+          final candleBodyWidth = (plotWidth / max(1, _candles.length) * 0.48).clamp(3.5, 11.0);
+
+          return _chartType == StockChartType.line
+              ? LineChart(
+                  LineChartData(
+                    minX: 0,
+                    maxX: (_candles.length - 1).toDouble(),
+                    minY: minY,
+                    maxY: maxY,
+                    gridData: FlGridData(
                       show: true,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          lineColor.withValues(alpha: 0.14),
-                          lineColor.withValues(alpha: 0.0),
-                        ],
+                      drawVerticalLine: false,
+                      horizontalInterval: yGridInterval,
+                      getDrawingHorizontalLine: (value) => const FlLine(
+                        color: Color(0xFFF1F5F9),
+                        strokeWidth: 1,
                       ),
                     ),
+                    titlesData: titlesData,
+                    borderData: FlBorderData(show: false),
+                    lineTouchData: LineTouchData(
+                      touchTooltipData: LineTouchTooltipData(
+                        getTooltipColor: (_) => const Color(0xFF0F172A),
+                        getTooltipItems: (spots) => spots.map((s) {
+                          final idx = s.x.round().clamp(0, _candles.length - 1);
+                          final timeStr = _formatXAxisLabel(_candles[idx].time);
+                          return LineTooltipItem(
+                            '$timeStr · ₹${s.y.toStringAsFixed(2)}',
+                            const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: lineSpots,
+                        isCurved: true,
+                        color: lineColor,
+                        barWidth: 2,
+                        isStrokeCapRound: true,
+                        dotData: const FlDotData(show: false),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              lineColor.withValues(alpha: 0.14),
+                              lineColor.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            )
-          : CandlestickChart(
-              CandlestickChartData(
-                candlestickSpots: candleSpots,
-                minX: -0.5,
-                maxX: _candles.length - 0.5,
-                minY: minY,
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: yGridInterval,
-                  getDrawingHorizontalLine: (value) => const FlLine(
-                    color: Color(0xFFF1F5F9),
-                    strokeWidth: 1,
-                  ),
-                ),
-                titlesData: titlesData,
-                borderData: FlBorderData(show: false),
-                candlestickPainter: DefaultCandlestickPainter(
-                  candlestickStyleProvider: (spot, _) {
-                    final bullish = spot.close >= spot.open;
-                    final color = bullish ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
-                    return CandlestickStyle(
-                      lineColor: color,
-                      lineWidth: 1.4,
-                      bodyStrokeColor: color,
-                      bodyStrokeWidth: 0,
-                      bodyFillColor: color,
-                      bodyWidth: 6.5,
-                      bodyRadius: 1.5,
-                    );
-                  },
-                ),
+                )
+              : CandlestickChart(
+                  CandlestickChartData(
+                    candlestickSpots: candleSpots,
+                    minX: -0.5,
+                    maxX: _candles.length - 0.5,
+                    minY: minY,
+                    maxY: maxY,
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: yGridInterval,
+                      getDrawingHorizontalLine: (value) => const FlLine(
+                        color: Color(0xFFF1F5F9),
+                        strokeWidth: 1,
+                      ),
+                    ),
+                    titlesData: titlesData,
+                    borderData: FlBorderData(show: false),
+                    candlestickPainter: DefaultCandlestickPainter(
+                      candlestickStyleProvider: (spot, _) {
+                        final bullish = spot.close >= spot.open;
+                        final color = bullish ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
+                        return CandlestickStyle(
+                          lineColor: color,
+                          lineWidth: 1.4,
+                          bodyStrokeColor: color,
+                          bodyStrokeWidth: 0,
+                          bodyFillColor: color,
+                          bodyWidth: candleBodyWidth,
+                          bodyRadius: 1.5,
+                        );
+                      },
+                    ),
                 candlestickTouchData: CandlestickTouchData(
                   enabled: true,
                   touchSpotThreshold: 8,
@@ -457,7 +466,9 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
                   ),
                 ),
               ),
-            ),
+          );
+        },
+      ),
     );
 
     return Column(

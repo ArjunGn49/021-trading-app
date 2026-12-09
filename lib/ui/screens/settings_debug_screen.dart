@@ -4,6 +4,7 @@ import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/responsive_layout.dart';
 import '../../widgets/stock_chart_widget.dart';
 
 class SettingsDebugScreen extends ConsumerWidget {
@@ -21,76 +22,94 @@ class SettingsDebugScreen extends ConsumerWidget {
         titleSpacing: 0,
         title: const Text('Settings & Debug', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          _buildSectionHeader('Account'),
-          _buildMinimalCard(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Wallet Balance', style: TextStyle(color: Color(0xFF475569), fontSize: 14)),
-                Text(
-                  '₹${portfolio.walletBalance.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
+      body: ResponsiveCenter(
+        maxWidth: 640,
+        child: ListView(
+          padding: const EdgeInsets.all(20.0),
+          children: [
+            _buildSectionHeader('Account'),
+            _buildMinimalCard(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Flexible(
+                    child: Text('Wallet Balance', style: TextStyle(color: Color(0xFF475569), fontSize: 14)),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      '₹${portfolio.walletBalance.toStringAsFixed(2)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF0F172A),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-          _buildSectionHeader('Preferences'),
-          _buildMinimalCard(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Default Chart', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildChartPrefPill(
-                        ref,
-                        label: 'Line',
-                        icon: Icons.show_chart_rounded,
-                        type: StockChartType.line,
-                        current: defaultChartType,
+            _buildSectionHeader('Preferences'),
+            _buildMinimalCard(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 10,
+                children: [
+                  const Text('Default Chart', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildChartPrefPill(
+                            ref,
+                            label: 'Line',
+                            icon: Icons.show_chart_rounded,
+                            type: StockChartType.line,
+                            current: defaultChartType,
+                          ),
+                          _buildChartPrefPill(
+                            ref,
+                            label: 'Candles',
+                            icon: Icons.candlestick_chart_rounded,
+                            type: StockChartType.candlestick,
+                            current: defaultChartType,
+                          ),
+                        ],
                       ),
-                      _buildChartPrefPill(
-                        ref,
-                        label: 'Candles',
-                        icon: Icons.candlestick_chart_rounded,
-                        type: StockChartType.candlestick,
-                        current: defaultChartType,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
           _buildSectionHeader('Mock Market Feed'),
           _buildMinimalCard(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     const Text('Feed Status', style: TextStyle(color: Color(0xFF475569), fontSize: 14)),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle)),
                         const SizedBox(width: 6),
@@ -100,8 +119,11 @@ class SettingsDebugScreen extends ConsumerWidget {
                   ],
                 ),
                 const Divider(height: 24, color: Color(0xFFECEEF2)),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     const Text('Tick Rate', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14)),
                     Text(
@@ -202,18 +224,21 @@ class SettingsDebugScreen extends ConsumerWidget {
               children: [
                 AppLogo(size: 36),
                 SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tickbook', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
-                    SizedBox(height: 2),
-                    Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Tickbook', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+                      SizedBox(height: 2),
+                      Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -293,19 +318,22 @@ class SettingsDebugScreen extends ConsumerWidget {
     return GestureDetector(
       onTap: () => ref.read(tickRateProvider.notifier).update(targetRate),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF0F172A) : Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0)),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.white : const Color(0xFF475569),
+            ),
           ),
         ),
       ),
