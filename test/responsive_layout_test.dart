@@ -151,7 +151,7 @@ void main() {
     expect(find.text('Holdings (1)'), findsOneWidget);
   });
 
-  testWidgets('Tablet 1024x768 viewport uses NavigationRail and navigates across all tabs', (tester) async {
+  testWidgets('Tablet 1024x768 viewport fills full width with NavigationRail, grid, and two-pane layouts', (tester) async {
     tester.view.physicalSize = const Size(1024, 768);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -161,7 +161,33 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(SliverGrid), findsOneWidget);
     expect(find.text('RELIANCE'), findsOneWidget);
+
+    // Market body spans the full available width past NavigationRail (> 720px)
+    final marketBox = tester.getSize(find.byType(CustomScrollView));
+    expect(marketBox.width, greaterThan(850));
+
+    // Open StockDetailScreen in two-pane mode
+    await tester.tap(find.text('RELIANCE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(StockDetailScreen), findsOneWidget);
+
+    // Navigate to two-pane OrderTicketScreen and execute buy
+    await tester.tap(find.text('Buy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(OrderTicketScreen), findsOneWidget);
+
+    await tester.tap(find.text('BUY 1 SHARES'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(OrderConfirmationScreen), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
 
     await tester.tap(find.text('Watchlists'));
     await tester.pump();
@@ -169,10 +195,18 @@ void main() {
 
     await tester.tap(find.text('Portfolio'));
     await tester.pump();
-    expect(find.text('No stocks in your portfolio yet.'), findsOneWidget);
+    expect(find.text('Holdings (1)'), findsOneWidget);
 
     await tester.tap(find.text('Orders'));
     await tester.pump();
-    expect(find.text('No orders yet.'), findsOneWidget);
+    expect(find.byType(GridView), findsOneWidget);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SettingsDebugScreen()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Default Chart'), findsOneWidget);
   });
 }

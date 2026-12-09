@@ -45,6 +45,82 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         PopupMenuItem(value: SortOption.symbolAsc, child: Text('Symbol (A-Z)')),
       ];
 
+  Widget _buildHoldingsHeader(int count, double horizontalPadding) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 2, horizontalPadding, 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Text(
+              'Holdings ($count)',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF475569),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          PopupMenuButton<SortOption>(
+            onSelected: (option) => setState(() => _sortOption = option),
+            itemBuilder: (_) => _buildSortMenuItems(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFECEEF2)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.swap_vert_rounded, size: 14, color: Color(0xFF64748B)),
+                  const SizedBox(width: 4),
+                  Text(
+                    _sortLabel(_sortOption),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyHoldings() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.pie_chart_outline_rounded, size: 52, color: Color(0xFFCBD5E1)),
+            SizedBox(height: 12),
+            Text(
+              'No stocks in your portfolio yet.',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Place a buy order from Market or Watchlists to track live P&L.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final portfolioState = ref.watch(portfolioProvider);
@@ -123,120 +199,121 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           const SizedBox(width: 6),
         ],
       ),
-      body: ResponsiveCenter(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-                child: _PortfolioSummaryCard(
-                  currentTotalValue: currentTotalValue,
-                  totalInvested: totalInvested,
-                  totalPnl: totalPnl,
-                  totalPnlPercent: totalPnlPercent,
-                  isPositive: totalPnlPaise >= 0,
-                  walletBalance: portfolioState.walletBalance,
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Holdings (${enrichedHoldings.length})',
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF475569),
-                        ),
-                      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final hPad = ResponsiveLayout.horizontalPadding(width);
+          final isTwoPane = width >= 720;
+
+          final summaryCard = _PortfolioSummaryCard(
+            currentTotalValue: currentTotalValue,
+            totalInvested: totalInvested,
+            totalPnl: totalPnl,
+            totalPnlPercent: totalPnlPercent,
+            isPositive: totalPnlPaise >= 0,
+            walletBalance: portfolioState.walletBalance,
+          );
+
+          if (isTwoPane) {
+            return SizedBox(
+              width: double.infinity,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: (width * 0.36).clamp(300.0, 420.0),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(hPad, 8, 12, 20),
+                      child: summaryCard,
                     ),
-                    const SizedBox(width: 8),
-                    PopupMenuButton<SortOption>(
-                      onSelected: (option) => setState(() => _sortOption = option),
-                      itemBuilder: (_) => _buildSortMenuItems(),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFECEEF2)),
+                  ),
+                  const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFECEEF2)),
+                  Expanded(
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: _buildHoldingsHeader(enrichedHoldings.length, hPad),
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.swap_vert_rounded, size: 14, color: Color(0xFF64748B)),
-                            const SizedBox(width: 4),
-                            Text(
-                              _sortLabel(_sortOption),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (enrichedHoldings.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.pie_chart_outline_rounded, size: 52, color: Color(0xFFCBD5E1)),
-                        SizedBox(height: 12),
-                        Text(
-                          'No stocks in your portfolio yet.',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Place a buy order from Market or Watchlists to track live P&L.',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                          textAlign: TextAlign.center,
-                        ),
+                        if (enrichedHoldings.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _buildEmptyHoldings(),
+                          )
+                        else
+                          SliverList.separated(
+                            itemCount: enrichedHoldings.length,
+                            separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                            itemBuilder: (context, index) {
+                              final holding = enrichedHoldings[index];
+                              return _HoldingRow(
+                                key: ValueKey(holding.symbol),
+                                holding: holding,
+                                horizontalPadding: hPad,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => OrderTicketScreen(symbol: holding.symbol),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
                       ],
                     ),
                   ),
+                ],
+              ),
+            );
+          }
+
+          return SizedBox(
+            width: double.infinity,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(hPad, 6, hPad, 14),
+                    child: summaryCard,
+                  ),
                 ),
-              )
-            else
-              SliverList.separated(
-                itemCount: enrichedHoldings.length,
-                separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                itemBuilder: (context, index) {
-                  final holding = enrichedHoldings[index];
-                  return _HoldingRow(
-                    key: ValueKey(holding.symbol),
-                    holding: holding,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => OrderTicketScreen(symbol: holding.symbol),
-                        ),
+                SliverToBoxAdapter(
+                  child: _buildHoldingsHeader(enrichedHoldings.length, hPad),
+                ),
+                if (enrichedHoldings.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildEmptyHoldings(),
+                  )
+                else
+                  SliverList.separated(
+                    itemCount: enrichedHoldings.length,
+                    separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    itemBuilder: (context, index) {
+                      final holding = enrichedHoldings[index];
+                      return _HoldingRow(
+                        key: ValueKey(holding.symbol),
+                        holding: holding,
+                        horizontalPadding: hPad,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => OrderTicketScreen(symbol: holding.symbol),
+                            ),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
-          ],
-        ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -366,11 +443,13 @@ class _PortfolioSummaryCard extends StatelessWidget {
 
 class _HoldingRow extends StatelessWidget {
   final _EnrichedHolding holding;
+  final double horizontalPadding;
   final VoidCallback onTap;
 
   const _HoldingRow({
     super.key,
     required this.holding,
+    required this.horizontalPadding,
     required this.onTap,
   });
 
@@ -383,7 +462,7 @@ class _HoldingRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 14),
           child: Row(
             children: [
               StockAvatar(symbol: holding.symbol),

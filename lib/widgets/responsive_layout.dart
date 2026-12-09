@@ -1,25 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// Centers body content with a readable max width on tablets/desktops
-/// while using the full width on mobile screens.
+enum ScreenSizeClass { compact, medium, expanded }
+
+class ResponsiveLayout {
+  static ScreenSizeClass ofWidth(double width) {
+    if (width >= 1024) return ScreenSizeClass.expanded;
+    if (width >= 680) return ScreenSizeClass.medium;
+    return ScreenSizeClass.compact;
+  }
+
+  static int gridColumns(double width) {
+    if (width >= 1080) return 3;
+    if (width >= 680) return 2;
+    return 1;
+  }
+
+  static double horizontalPadding(double width) {
+    if (width >= 1024) return 28;
+    if (width >= 680) return 24;
+    return 20;
+  }
+}
+
+/// Fills the full available width of the screen/pane while allowing child screens
+/// to adapt padding and layout based on live constraints.
 class ResponsiveCenter extends StatelessWidget {
   final Widget child;
-  final double maxWidth;
 
-  const ResponsiveCenter({
-    super.key,
-    required this.child,
-    this.maxWidth = 720,
-  });
+  const ResponsiveCenter({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
-      ),
-    );
+    return SizedBox(width: double.infinity, child: child);
   }
 }
