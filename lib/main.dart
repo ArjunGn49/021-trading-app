@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'ui/screens/home_screen.dart';
+import 'ui/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +15,9 @@ void main() async {
 }
 
 class TickbookApp extends StatelessWidget {
-  const TickbookApp({super.key});
+  final bool showSplash;
+
+  const TickbookApp({super.key, this.showSplash = true});
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +116,7 @@ class TickbookApp extends StatelessWidget {
           displayColor: ink,
         ),
       ),
-      home: const HomeScreen(),
+      home: showSplash ? const SplashScreen() : const HomeScreen(),
     );
   }
 }

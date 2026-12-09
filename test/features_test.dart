@@ -318,7 +318,7 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: TickbookApp(),
+        child: TickbookApp(showSplash: false),
       ),
     );
     await tester.pump(const Duration(milliseconds: 50));

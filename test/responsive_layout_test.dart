@@ -26,7 +26,7 @@ void main() {
           size: Size(320, 568),
           textScaler: TextScaler.linear(1.5),
         ),
-        child: const ProviderScope(child: TickbookApp()),
+        child: const ProviderScope(child: TickbookApp(showSplash: false)),
       ),
     );
     await tester.pump(const Duration(milliseconds: 50));
@@ -133,7 +133,7 @@ void main() {
     expect(find.text('Buy Order Executed'), findsOneWidget);
 
     // HomeScreen + Portfolio in landscape (uses NavigationRail because width >= 600)
-    await tester.pumpWidget(const ProviderScope(child: TickbookApp()));
+    await tester.pumpWidget(const ProviderScope(child: TickbookApp(showSplash: false)));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(NavigationRail), findsOneWidget);
 
@@ -156,7 +156,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const ProviderScope(child: TickbookApp()));
+    await tester.pumpWidget(const ProviderScope(child: TickbookApp(showSplash: false)));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(NavigationRail), findsOneWidget);

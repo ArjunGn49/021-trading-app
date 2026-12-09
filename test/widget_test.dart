@@ -8,6 +8,8 @@ import 'package:tickbook/providers/market_provider.dart';
 import 'package:tickbook/providers/portfolio_provider.dart';
 import 'package:tickbook/providers/watchlist_provider.dart';
 import 'package:tickbook/services/storage_service.dart';
+import 'package:tickbook/ui/screens/home_screen.dart';
+import 'package:tickbook/ui/screens/splash_screen.dart';
 import 'package:tickbook/widgets/stock_chart_widget.dart';
 
 void main() {
@@ -18,7 +20,7 @@ void main() {
   testWidgets(
     'TickbookApp navigates across all 4 tabs and opens ticket from watchlist',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const ProviderScope(child: TickbookApp()));
+      await tester.pumpWidget(const ProviderScope(child: TickbookApp(showSplash: false)));
       await tester.pump();
 
       // Market tab is shown initially
@@ -248,5 +250,22 @@ void main() {
 
     expect(container2.read(tickRateProvider), 25);
     expect(container2.read(defaultChartTypeProvider), StockChartType.candlestick);
+  });
+
+  testWidgets('TickbookApp displays animated SplashScreen with app name and transitions to HomeScreen', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: TickbookApp()));
+    await tester.pump();
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Tickbook'), findsOneWidget);
+    expect(find.text('Live Market Simulator'), findsOneWidget);
+
+    // Advance past intro (850ms) + hold (550ms) + route transition (450ms)
+    await tester.pump(const Duration(milliseconds: 1450));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('RELIANCE'), findsOneWidget);
   });
 }
