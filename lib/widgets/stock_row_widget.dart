@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/stock.dart';
 import '../providers/market_provider.dart';
+import 'stock_avatar.dart';
 
 class StockRowWidget extends ConsumerStatefulWidget {
   final String symbol;
@@ -96,32 +97,7 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget> {
             child: Row(
               children: [
                 ?dragHandle,
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFECEEF2)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: Image.network(
-                      'https://logo.clearbit.com/${Stock.fromSymbol(quote.symbol)?.domain ?? ''}',
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Center(
-                        child: Text(
-                          quote.symbol[0],
-                          style: const TextStyle(
-                            color: Color(0xFF334155),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                StockAvatar(symbol: quote.symbol),
                 const SizedBox(width: 14),
                 Expanded(
                   flex: 6,

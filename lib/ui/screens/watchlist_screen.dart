@@ -195,7 +195,15 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final watchlists = ref.watch(watchlistsProvider);
-            final current = watchlists.firstWhere((w) => w.id == watchlistId);
+            final current = watchlists.where((w) => w.id == watchlistId).firstOrNull;
+            if (current == null) {
+              return const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(
+                  child: Text('Watchlist unavailable.', style: TextStyle(color: Color(0xFF64748B))),
+                ),
+              );
+            }
             final unadded = Stock.availableStocks.where((s) => !current.symbols.contains(s)).toList();
 
             return Padding(
@@ -259,91 +267,107 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
   }
 
   void _showCreateWatchlistDialog(BuildContext context) {
-    final controller = TextEditingController();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('New Watchlist', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Watchlist name',
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          TextButton(
-            onPressed: () {
-              final trimmed = controller.text.trim();
-              if (trimmed.isNotEmpty) {
-                final newId = ref.read(watchlistsProvider.notifier).createWatchlist(trimmed);
-                setState(() => _selectedWatchlistId = newId);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Create', style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w600)),
-          ),
-        ],
+      builder: (_) => _WatchlistNameDialog(
+        title: 'New Watchlist',
+        confirmLabel: 'Create',
+        onSubmit: (trimmed) {
+          final newId = ref.read(watchlistsProvider.notifier).createWatchlist(trimmed);
+          setState(() => _selectedWatchlistId = newId);
+        },
       ),
     );
   }
 
   void _showRenameWatchlistDialog(BuildContext context, Watchlist watchlist) {
-    final controller = TextEditingController(text: watchlist.name);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rename Watchlist', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Watchlist name',
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
+      builder: (_) => _WatchlistNameDialog(
+        title: 'Rename Watchlist',
+        confirmLabel: 'Save',
+        initialValue: watchlist.name,
+        onSubmit: (trimmed) {
+          ref.read(watchlistsProvider.notifier).renameWatchlist(watchlist.id, trimmed);
+        },
+      ),
+    );
+  }
+}
+
+class _WatchlistNameDialog extends StatefulWidget {
+  final String title;
+  final String confirmLabel;
+  final String initialValue;
+  final ValueChanged<String> onSubmit;
+
+  const _WatchlistNameDialog({
+    required this.title,
+    required this.confirmLabel,
+    this.initialValue = '',
+    required this.onSubmit,
+  });
+
+  @override
+  State<_WatchlistNameDialog> createState() => _WatchlistNameDialogState();
+}
+
+class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: 'Watchlist name',
+          hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+          filled: true,
+          fillColor: const Color(0xFFF8FAFC),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          TextButton(
-            onPressed: () {
-              final trimmed = controller.text.trim();
-              if (trimmed.isNotEmpty) {
-                ref.read(watchlistsProvider.notifier).renameWatchlist(watchlist.id, trimmed);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w600)),
-          ),
-        ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+        ),
+        TextButton(
+          onPressed: () {
+            final trimmed = _controller.text.trim();
+            if (trimmed.isNotEmpty) {
+              widget.onSubmit(trimmed);
+              Navigator.pop(context);
+            }
+          },
+          child: Text(
+            widget.confirmLabel,
+            style: const TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

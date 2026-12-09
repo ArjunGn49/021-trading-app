@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/stock.dart';
 import '../services/market_feed_service.dart';
+import '../services/storage_service.dart';
 import '../widgets/stock_chart_widget.dart';
 
 final marketFeedServiceProvider = Provider<MarketFeedService>((ref) {
@@ -10,17 +11,57 @@ final marketFeedServiceProvider = Provider<MarketFeedService>((ref) {
 });
 
 class TickRateNotifier extends Notifier<int> {
+  late final StorageService _storage;
+  bool _hasLocalMutation = false;
+
   @override
-  int build() => 2;
-  void update(int rate) => state = rate;
+  int build() {
+    _storage = ref.read(storageServiceProvider);
+    _load();
+    return 2;
+  }
+
+  Future<void> _load() async {
+    final saved = await _storage.loadTickRate();
+    if (!ref.mounted || _hasLocalMutation || saved == null) return;
+    state = saved.clamp(1, 60);
+  }
+
+  void update(int rate) {
+    final clamped = rate.clamp(1, 60);
+    _hasLocalMutation = true;
+    state = clamped;
+    _storage.saveTickRate(clamped);
+  }
 }
 
 final tickRateProvider = NotifierProvider<TickRateNotifier, int>(() => TickRateNotifier());
 
 class DefaultChartTypeNotifier extends Notifier<StockChartType> {
+  late final StorageService _storage;
+  bool _hasLocalMutation = false;
+
   @override
-  StockChartType build() => StockChartType.line;
-  void update(StockChartType type) => state = type;
+  StockChartType build() {
+    _storage = ref.read(storageServiceProvider);
+    _load();
+    return StockChartType.line;
+  }
+
+  Future<void> _load() async {
+    final saved = await _storage.loadDefaultChartType();
+    if (!ref.mounted || _hasLocalMutation || saved == null) return;
+    final parsed = StockChartType.values.where((t) => t.name == saved).firstOrNull;
+    if (parsed != null) {
+      state = parsed;
+    }
+  }
+
+  void update(StockChartType type) {
+    _hasLocalMutation = true;
+    state = type;
+    _storage.saveDefaultChartType(type.name);
+  }
 }
 
 final defaultChartTypeProvider =

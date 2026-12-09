@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/stock.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../widgets/responsive_layout.dart';
+import '../../widgets/stock_avatar.dart';
 import 'order_history_screen.dart';
 import 'order_ticket_screen.dart';
 
@@ -386,32 +386,7 @@ class _HoldingRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFECEEF2)),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
-                  child: Image.network(
-                    'https://logo.clearbit.com/${Stock.fromSymbol(holding.symbol)?.domain ?? ''}',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Center(
-                      child: Text(
-                        holding.symbol[0],
-                        style: const TextStyle(
-                          color: Color(0xFF334155),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              StockAvatar(symbol: holding.symbol),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

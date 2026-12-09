@@ -4,8 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tickbook/main.dart';
 import 'package:tickbook/models/order.dart';
+import 'package:tickbook/providers/market_provider.dart';
 import 'package:tickbook/providers/portfolio_provider.dart';
 import 'package:tickbook/providers/watchlist_provider.dart';
+import 'package:tickbook/services/storage_service.dart';
+import 'package:tickbook/widgets/stock_chart_widget.dart';
 
 void main() {
   setUp(() {
@@ -200,5 +203,50 @@ void main() {
         .read(watchlistsProvider.notifier)
         .deleteWatchlist(restored[1].id);
     expect(container2.read(watchlistsProvider).length, 1);
+  });
+
+  test('StorageService skips corrupted JSON entries without crashing startup', () async {
+    SharedPreferences.setMockInitialValues({
+      'tickbook_holdings': [
+        'not-valid-json',
+        '{"symbol":"RELIANCE","quantity":5,"averagePrice":2900.0}',
+      ],
+      'tickbook_orders': ['{broken'],
+    });
+
+    final storage = StorageService();
+    final holdings = await storage.loadHoldings();
+    final orders = await storage.loadOrders();
+
+    expect(holdings.length, 1);
+    expect(holdings.first.symbol, 'RELIANCE');
+    expect(holdings.first.quantity, 5);
+    expect(orders, isEmpty);
+  });
+
+  test('WatchlistNotifier guards early mutations and resetToDefault keeps settings intact', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container1 = ProviderContainer();
+
+    // Update settings and mutate watchlist immediately before async load completes
+    container1.read(tickRateProvider.notifier).update(25);
+    container1.read(defaultChartTypeProvider.notifier).update(StockChartType.candlestick);
+    final watchlistId = container1.read(watchlistsProvider.notifier).createWatchlist('Early List');
+
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(container1.read(watchlistsProvider).any((w) => w.id == watchlistId), isTrue);
+
+    // Resetting watchlists preserves settings
+    await container1.read(watchlistsProvider.notifier).resetToDefault();
+    container1.dispose();
+
+    final container2 = ProviderContainer();
+    addTearDown(container2.dispose);
+    container2.read(tickRateProvider);
+    container2.read(defaultChartTypeProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(container2.read(tickRateProvider), 25);
+    expect(container2.read(defaultChartTypeProvider), StockChartType.candlestick);
   });
 }

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/watchlist.dart';
 import '../services/storage_service.dart';
 
@@ -11,6 +10,7 @@ final watchlistsProvider = NotifierProvider<WatchlistNotifier, List<Watchlist>>(
 class WatchlistNotifier extends Notifier<List<Watchlist>> {
   final _uuid = const Uuid();
   late final StorageService _storage;
+  bool _hasLocalMutation = false;
 
   @override
   List<Watchlist> build() {
@@ -27,7 +27,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
 
   Future<void> _loadState() async {
     final watchlists = await _storage.loadWatchlists();
-    if (!ref.mounted) return;
+    if (!ref.mounted || _hasLocalMutation) return;
     if (watchlists.isNotEmpty) {
       state = watchlists;
     } else {
@@ -47,6 +47,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   String createWatchlist(String name) {
+    _hasLocalMutation = true;
     final trimmed = name.trim();
     final newWatchlist = Watchlist(
       id: _uuid.v4(),
@@ -61,6 +62,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   void renameWatchlist(String id, String newName) {
     final trimmed = newName.trim();
     if (trimmed.isEmpty) return;
+    _hasLocalMutation = true;
     state = state.map((w) {
       if (w.id == id) {
         return w.copyWith(name: trimmed);
@@ -71,6 +73,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   void deleteWatchlist(String id) {
+    _hasLocalMutation = true;
     state = state.where((w) => w.id != id).toList();
     if (state.isEmpty) {
       createWatchlist('My Watchlist');
@@ -80,6 +83,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   void addStock(String listId, String symbol) {
+    _hasLocalMutation = true;
     state = state.map((w) {
       if (w.id == listId && !w.symbols.contains(symbol)) {
         return w.copyWith(symbols: [...w.symbols, symbol]);
@@ -90,6 +94,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   void removeStock(String listId, String symbol) {
+    _hasLocalMutation = true;
     state = state.map((w) {
       if (w.id == listId) {
         return w.copyWith(symbols: w.symbols.where((s) => s != symbol).toList());
@@ -100,6 +105,7 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   void reorderStocks(String listId, int oldIndex, int newIndex, {bool adjustForRemoval = false}) {
+    _hasLocalMutation = true;
     state = state.map((w) {
       if (w.id == listId) {
         final symbols = List<String>.from(w.symbols);
@@ -117,8 +123,8 @@ class WatchlistNotifier extends Notifier<List<Watchlist>> {
   }
 
   Future<void> resetToDefault() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+    _hasLocalMutation = true;
+    await _storage.clearWatchlists();
     if (!ref.mounted) return;
     state = [
       Watchlist(

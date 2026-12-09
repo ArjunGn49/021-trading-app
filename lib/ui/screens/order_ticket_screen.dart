@@ -49,15 +49,16 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     });
   }
 
-  void _validateAndSubmit(double ltp) {
+  void _validateAndSubmit() {
     final qty = int.tryParse(_quantityController.text.trim());
     if (qty == null || qty <= 0) {
       setState(() => _errorText = 'Please enter a valid positive whole quantity.');
       return;
     }
 
+    final latestLtp = ref.read(stockQuoteProvider(widget.symbol)).ltp;
     final notifier = ref.read(portfolioProvider.notifier);
-    final validationError = notifier.validateOrder(widget.symbol, _side, qty, ltp);
+    final validationError = notifier.validateOrder(widget.symbol, _side, qty, latestLtp);
     if (validationError != null) {
       setState(() => _errorText = validationError);
       return;
@@ -67,9 +68,15 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
       symbol: widget.symbol,
       side: _side,
       quantity: qty,
-      ltp: ltp,
+      ltp: latestLtp,
     );
-    if (executedOrder == null) return;
+    if (executedOrder == null) {
+      final fallbackError = ref.read(portfolioProvider).lastError;
+      if (fallbackError != null) {
+        setState(() => _errorText = fallbackError);
+      }
+      return;
+    }
 
     Navigator.pushReplacement(
       context,
@@ -342,7 +349,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        onPressed: () => _validateAndSubmit(ltp),
+                        onPressed: _validateAndSubmit,
                         child: Text(
                           '${isBuy ? 'BUY' : 'SELL'}${qty > 0 ? ' $qty' : ''} SHARES',
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),

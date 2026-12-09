@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +56,8 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
   String _timeframe = '1D';
   late StockChartType _chartType;
   late List<_CandlePoint> _candles;
+  Timer? _repaintTimer;
+  DateTime _lastPaintTime = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -66,6 +69,12 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
       _timeframe,
       initialQuote.lastUpdated,
     );
+  }
+
+  @override
+  void dispose() {
+    _repaintTimer?.cancel();
+    super.dispose();
   }
 
   DateTime _bucketStart(DateTime dt, String timeframe) {
@@ -196,9 +205,30 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
       );
     }
 
-    setState(() {
-      _candles = updated;
-    });
+    final tickRate = ref.read(tickRateProvider);
+    if (tickRate <= 10) {
+      setState(() {
+        _candles = updated;
+        _lastPaintTime = DateTime.now();
+      });
+      return;
+    }
+
+    _candles = updated;
+    final now = DateTime.now();
+    const minInterval = Duration(milliseconds: 100);
+    final elapsed = now.difference(_lastPaintTime);
+    if (elapsed >= minInterval) {
+      _repaintTimer?.cancel();
+      _lastPaintTime = now;
+      setState(() {});
+    } else if (!(_repaintTimer?.isActive ?? false)) {
+      _repaintTimer = Timer(minInterval - elapsed, () {
+        if (!mounted) return;
+        _lastPaintTime = DateTime.now();
+        setState(() {});
+      });
+    }
   }
 
   String _formatXAxisLabel(DateTime time) {
@@ -338,13 +368,14 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
     final yGridInterval = (maxY - minY) > 0 ? (maxY - minY) / 3 : 1.0;
     final titlesData = _buildTitlesData(context, minY: minY, maxY: maxY);
 
-    final chartBody = Container(
-      padding: const EdgeInsets.fromLTRB(6, 14, 14, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAFBFC),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECEEF2)),
-      ),
+    final chartBody = RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 14, 14, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFAFBFC),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFECEEF2)),
+        ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final plotWidth = max(120.0, constraints.maxWidth - 60);
@@ -468,6 +499,7 @@ class _StockChartWidgetState extends ConsumerState<StockChartWidget> {
               ),
           );
         },
+      ),
       ),
     );
 
