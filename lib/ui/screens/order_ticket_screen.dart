@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../models/order.dart';
 import '../../models/stock.dart';
-import '../../providers/portfolio_provider.dart';
 import '../../providers/market_provider.dart';
+import '../../providers/portfolio_provider.dart';
 import '../../widgets/stock_chart_widget.dart';
 import 'order_confirmation_screen.dart';
 
@@ -48,11 +49,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
   }
 
   void _validateAndSubmit(double ltp) {
-    setState(() => _errorText = null);
-
-    final qtyText = _quantityController.text.trim();
-    final qty = int.tryParse(qtyText);
-
+    final qty = int.tryParse(_quantityController.text.trim());
     if (qty == null || qty <= 0) {
       setState(() => _errorText = 'Please enter a valid positive whole quantity.');
       return;
@@ -60,7 +57,6 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
 
     final notifier = ref.read(portfolioProvider.notifier);
     final validationError = notifier.validateOrder(widget.symbol, _side, qty, ltp);
-
     if (validationError != null) {
       setState(() => _errorText = validationError);
       return;
@@ -72,13 +68,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
       quantity: qty,
       ltp: ltp,
     );
-
-    if (executedOrder == null) {
-      setState(() {
-        _errorText = ref.read(portfolioProvider).lastError ?? 'Failed to execute order.';
-      });
-      return;
-    }
+    if (executedOrder == null) return;
 
     Navigator.pushReplacement(
       context,
@@ -95,7 +85,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     final ltp = quote.ltp;
     final parsedQty = int.tryParse(_quantityController.text.trim());
     final qty = (parsedQty != null && parsedQty > 0) ? parsedQty : 0;
-    final orderValue = ((qty * (ltp * 100).round()) / 100.0);
+    final orderValue = (qty * (ltp * 100).round()) / 100.0;
     final isBuy = _side == OrderSide.buy;
     final quoteColor = quote.change >= 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
     final activeSideColor = isBuy ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
@@ -119,7 +109,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Minimal Segmented Buy/Sell Switcher
+                    // Buy / Sell Switcher
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
@@ -129,51 +119,25 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: GestureDetector(
+                            child: _SideTab(
+                              label: 'BUY',
+                              isSelected: isBuy,
+                              activeColor: const Color(0xFF16A34A),
                               onTap: () => setState(() {
                                 _side = OrderSide.buy;
                                 _errorText = null;
                               }),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: isBuy ? const Color(0xFF16A34A) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Text(
-                                  'BUY',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: isBuy ? Colors.white : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                           Expanded(
-                            child: GestureDetector(
+                            child: _SideTab(
+                              label: 'SELL',
+                              isSelected: !isBuy,
+                              activeColor: const Color(0xFFDC2626),
                               onTap: () => setState(() {
                                 _side = OrderSide.sell;
                                 _errorText = null;
                               }),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: !isBuy ? const Color(0xFFDC2626) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Text(
-                                  'SELL',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: !isBuy ? Colors.white : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                         ],
@@ -181,40 +145,20 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Minimal Stock Header Row
+                    // Stock Header & Live LTP
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Text(
-                                  quote.symbol,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF0F172A),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: const Text(
-                                    'NSE',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              quote.symbol,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F172A),
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -251,14 +195,14 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Stock Candles & Line Graph with Icon Toggle
+                    // 10m Line & Candlestick Chart
                     StockChartWidget(
                       symbol: widget.symbol,
                       height: 205,
                     ),
                     const SizedBox(height: 18),
 
-                    // Quantity Input Section
+                    // Quantity Input
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -323,7 +267,7 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Minimal Order Summary Card
+                    // Order Summary Card (only active-side availability shown)
                     Container(
                       padding: const EdgeInsets.all(16.0),
                       decoration: BoxDecoration(
@@ -333,73 +277,20 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                       ),
                       child: Column(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Expanded(
-                                child: Text('Required Amount', style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  '₹${orderValue.toStringAsFixed(2)}',
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF0F172A),
-                                    fontFeatures: [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ),
-                            ],
+                          _SummaryRow(
+                            label: 'Order Value',
+                            value: '₹${orderValue.toStringAsFixed(2)}',
+                            isBold: true,
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
                             child: Divider(height: 1, color: Color(0xFFECEEF2)),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Expanded(
-                                child: Text('Available Balance', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  '₹${portfolioState.walletBalance.toStringAsFixed(2)}',
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF334155),
-                                    fontFeatures: [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Expanded(
-                                child: Text('Available Quantity to Sell', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  '${holding?.quantity ?? 0} shares',
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF334155),
-                                    fontFeatures: [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ),
-                            ],
+                          _SummaryRow(
+                            label: isBuy ? 'Available Balance' : 'Available to Sell',
+                            value: isBuy
+                                ? '₹${portfolioState.walletBalance.toStringAsFixed(2)}'
+                                : '${holding?.quantity ?? 0} shares',
                           ),
                         ],
                       ),
@@ -432,7 +323,6 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                     const Spacer(),
                     const SizedBox(height: 16),
 
-                    // Bottom Action Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -478,6 +368,83 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SideTab extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final Color activeColor;
+  final VoidCallback onTap;
+
+  const _SideTab({
+    required this.label,
+    required this.isSelected,
+    required this.activeColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: isSelected ? Colors.white : const Color(0xFF64748B),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool isBold;
+
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.isBold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(color: const Color(0xFF64748B), fontSize: isBold ? 13 : 12),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: isBold ? 16 : 13,
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+              color: isBold ? const Color(0xFF0F172A) : const Color(0xFF334155),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

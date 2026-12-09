@@ -48,7 +48,7 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
             AppLogo(size: 26),
             SizedBox(width: 10),
             Text(
-              'Tickbook',
+              '021 Trading',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 21, letterSpacing: -0.5),
             ),
           ],
