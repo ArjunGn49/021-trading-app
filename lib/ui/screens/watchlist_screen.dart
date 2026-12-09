@@ -34,32 +34,36 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedWatchlistId,
-                dropdownColor: Colors.white,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF0F172A)),
-                items: watchlists.map((w) {
-                  return DropdownMenuItem(
-                    value: w.id,
-                    child: Text(
-                      w.name,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
-                        letterSpacing: -0.4,
+            Expanded(
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  isDense: true,
+                  value: _selectedWatchlistId,
+                  dropdownColor: Colors.white,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF0F172A)),
+                  items: watchlists.map((w) {
+                    return DropdownMenuItem(
+                      value: w.id,
+                      child: Text(
+                        w.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                          letterSpacing: -0.4,
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    setState(() => _selectedWatchlistId = val);
-                  }
-                },
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _selectedWatchlistId = val);
+                    }
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 8),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tickbook/main.dart';
 import 'package:tickbook/models/order.dart';
 import 'package:tickbook/models/stock.dart';
 import 'package:tickbook/providers/market_provider.dart';
@@ -308,5 +309,51 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(OrderTicketScreen), findsOneWidget);
     expect(find.text('Buy ITC'), findsOneWidget);
+  });
+
+  testWidgets('HomeScreen shows Portfolio badge after buying and clears it when Portfolio tab is opened', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: TickbookApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Badge is hidden initially
+    var badges = tester.widgetList<Badge>(find.byType(Badge)).toList();
+    expect(badges.every((b) => !b.isLabelVisible), isTrue);
+
+    // Open Watchlists -> tap RELIANCE -> buy 1 share -> Done back to HomeScreen
+    await tester.tap(find.text('Watchlists'));
+    await tester.pump();
+    await tester.tap(find.text('RELIANCE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('BUY 1 SHARES'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Buy Order Executed'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // Portfolio tab shows badge '1'
+    badges = tester.widgetList<Badge>(find.byType(Badge)).toList();
+    expect(badges.any((b) => b.isLabelVisible), isTrue);
+    expect(find.text('1'), findsOneWidget);
+
+    // Opening Portfolio clears the badge
+    await tester.tap(find.text('Portfolio'));
+    await tester.pump();
+
+    badges = tester.widgetList<Badge>(find.byType(Badge)).toList();
+    expect(badges.every((b) => !b.isLabelVisible), isTrue);
+    expect(find.text('Holdings (1)'), findsOneWidget);
   });
 }

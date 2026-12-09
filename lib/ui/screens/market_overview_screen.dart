@@ -186,6 +186,7 @@ class _NiftyHeaderStrip extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 7,
@@ -203,19 +204,19 @@ class _NiftyHeaderStrip extends ConsumerWidget {
                 ),
               ],
             ),
-            Row(
-              children: [
-                const Text('NIFTY 50  ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                Text(
-                  '${nifty.value.toStringAsFixed(2)} (${niftyPositive ? '+' : ''}${nifty.changePercent.toStringAsFixed(2)}%)',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: niftyColor,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                'NIFTY 50  ${nifty.value.toStringAsFixed(2)} (${niftyPositive ? '+' : ''}${nifty.changePercent.toStringAsFixed(2)}%)',
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: niftyColor,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-              ],
+              ),
             ),
           ],
         ),

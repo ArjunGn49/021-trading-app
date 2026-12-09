@@ -27,6 +27,7 @@ class TickbookApp extends StatelessWidget {
     return MaterialApp(
       title: 'Tickbook',
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [appRouteObserver],
       theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
           seedColor: accent,
@@ -107,7 +108,7 @@ class TickbookApp extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         textTheme: baseTheme.textTheme.apply(
-          fontFamily: GoogleFonts.inter().fontFamily,
+          fontFamily: GoogleFonts.roboto().fontFamily,
           bodyColor: ink,
           displayColor: ink,
         ),

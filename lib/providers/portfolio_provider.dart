@@ -153,6 +153,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
         orders: updatedOrders,
         lastError: null,
       );
+      ref.read(unseenPortfolioCountProvider.notifier).increment();
       _persist();
       return newOrder;
     } else {
@@ -201,6 +202,7 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
         orders: updatedOrders,
         lastError: null,
       );
+      ref.read(unseenPortfolioCountProvider.notifier).increment();
       _persist();
       return newOrder;
     }
@@ -213,9 +215,26 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
       orders: [],
       lastError: null,
     );
+    ref.read(unseenPortfolioCountProvider.notifier).clear();
     await _persist();
   }
 }
+
+class UnseenPortfolioCountNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void increment() => state += 1;
+
+  void clear() {
+    if (state != 0) state = 0;
+  }
+}
+
+final unseenPortfolioCountProvider =
+    NotifierProvider<UnseenPortfolioCountNotifier, int>(() {
+  return UnseenPortfolioCountNotifier();
+});
 
 final portfolioProvider = NotifierProvider<PortfolioNotifier, PortfolioState>(() {
   return PortfolioNotifier();
