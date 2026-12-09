@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../models/order.dart';
+import 'order_confirmation_screen.dart';
 
 class OrderHistoryScreen extends ConsumerWidget {
   const OrderHistoryScreen({super.key});
@@ -10,46 +11,116 @@ class OrderHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(portfolioProvider).orders;
-    final dateFormat = DateFormat('dd MMM yyyy, HH:mm:ss');
+    final dateFormat = DateFormat('dd MMM yyyy, HH:mm');
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Order History'),
+        title: const Text(
+          'Orders',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -0.5),
+        ),
       ),
       body: orders.isEmpty
-          ? const Center(child: Text('No orders yet.'))
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.receipt_long_outlined, size: 52, color: Color(0xFFCBD5E1)),
+                  SizedBox(height: 12),
+                  Text('No orders yet.', style: TextStyle(fontSize: 14, color: Color(0xFF64748B))),
+                ],
+              ),
+            )
           : ListView.separated(
               itemCount: orders.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
+              separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
               itemBuilder: (context, index) {
                 final order = orders[index];
                 final isBuy = order.side == OrderSide.buy;
-                final totalValue = order.quantity * order.price;
+                final totalValue = ((order.quantity * (order.price * 100).round()) / 100.0);
+                final accentColor = isBuy ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
 
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: isBuy ? Colors.green.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.2),
-                    foregroundColor: isBuy ? Colors.green : Colors.red,
-                    child: Icon(isBuy ? Icons.arrow_downward : Icons.arrow_upward),
-                  ),
-                  title: Text(
-                    '${isBuy ? 'BUY' : 'SELL'} ${order.symbol}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(dateFormat.format(order.timestamp)),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${order.quantity} @ ₹${order.price.toStringAsFixed(2)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                return InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => OrderConfirmationScreen(
+                          order: order,
+                          allowBack: true,
+                        ),
                       ),
-                      Text(
-                        '₹${totalValue.toStringAsFixed(2)}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                      ),
-                    ],
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            isBuy ? 'BUY' : 'SELL',
+                            style: TextStyle(
+                              color: accentColor,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                order.symbol,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                dateFormat.format(order.timestamp),
+                                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '₹${totalValue.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                color: Color(0xFF0F172A),
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${order.quantity} × ₹${order.price.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                color: Color(0xFF64748B),
+                                fontSize: 12,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.chevron_right_rounded, size: 18, color: Color(0xFFCBD5E1)),
+                      ],
+                    ),
                   ),
                 );
               },

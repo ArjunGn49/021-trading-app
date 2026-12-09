@@ -4,23 +4,30 @@ import '../../models/order.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
   final TradeOrder order;
+  final bool allowBack;
 
-  const OrderConfirmationScreen({super.key, required this.order});
+  const OrderConfirmationScreen({
+    super.key,
+    required this.order,
+    this.allowBack = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isBuy = order.side == OrderSide.buy;
-    final totalValue = order.quantity * order.price;
+    final totalValue = ((order.quantity * (order.price * 100).round()) / 100.0);
     final dateFormat = DateFormat('dd MMM yyyy, HH:mm:ss');
-    final accentColor = isBuy ? const Color(0xFF00B386) : Colors.red.shade700;
+    final accentColor = isBuy ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Order Status', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        automaticallyImplyLeading: false,
-        elevation: 0,
-        backgroundColor: Colors.white,
+        titleSpacing: allowBack ? 0 : 20,
+        title: Text(
+          allowBack ? 'Order Details' : 'Order Status',
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        automaticallyImplyLeading: allowBack,
       ),
       body: SafeArea(
         child: Padding(
@@ -31,51 +38,56 @@ class OrderConfirmationScreen extends StatelessWidget {
             children: [
               const Spacer(),
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: accentColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.check_circle_rounded,
+                  Icons.check_rounded,
                   color: accentColor,
-                  size: 64,
+                  size: 44,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
-                '${isBuy ? 'Buy' : 'Sell'} Order Placed Successfully',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87),
+                '${isBuy ? 'Buy' : 'Sell'} Order Executed',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                  letterSpacing: -0.4,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
-              Text(
-                'Your market order has been executed at LTP.',
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+              const Text(
+                'Market order executed at live price',
+                style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 32),
-              
-              // Details Card
+              const SizedBox(height: 28),
+
+              // Minimal Details Card
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
+                  color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: const Color(0xFFECEEF2)),
                 ),
                 child: Column(
                   children: [
-                    _buildDetailRow('Symbol', order.symbol),
-                    Divider(height: 24, color: Colors.grey.shade200),
+                    _buildDetailRow('Symbol', '${order.symbol} · NSE'),
+                    const Divider(height: 24, color: Color(0xFFECEEF2)),
                     _buildDetailRow('Type', isBuy ? 'BUY' : 'SELL', valueColor: accentColor),
-                    Divider(height: 24, color: Colors.grey.shade200),
+                    const Divider(height: 24, color: Color(0xFFECEEF2)),
                     _buildDetailRow('Quantity', '${order.quantity} shares'),
-                    Divider(height: 24, color: Colors.grey.shade200),
+                    const Divider(height: 24, color: Color(0xFFECEEF2)),
                     _buildDetailRow('Execution Price', '₹${order.price.toStringAsFixed(2)}'),
-                    Divider(height: 24, color: Colors.grey.shade200),
+                    const Divider(height: 24, color: Color(0xFFECEEF2)),
                     _buildDetailRow('Total Amount', '₹${totalValue.toStringAsFixed(2)}'),
-                    Divider(height: 24, color: Colors.grey.shade200),
+                    const Divider(height: 24, color: Color(0xFFECEEF2)),
                     _buildDetailRow('Timestamp', dateFormat.format(order.timestamp)),
                   ],
                 ),
@@ -85,19 +97,23 @@ class OrderConfirmationScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00B386),
+                    backgroundColor: const Color(0xFF0F172A),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    if (allowBack) {
+                      Navigator.pop(context);
+                    } else {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    }
                   },
-                  child: const Text('DONE', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(allowBack ? 'Close' : 'Done', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -109,13 +125,14 @@ class OrderConfirmationScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
+        Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
         Text(
           value,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: valueColor ?? Colors.black87,
+            fontWeight: FontWeight.w600,
+            color: valueColor ?? const Color(0xFF0F172A),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

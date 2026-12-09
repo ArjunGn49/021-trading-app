@@ -18,37 +18,98 @@ class TickbookApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseTheme = ThemeData.dark(useMaterial3: true);
+    final baseTheme = ThemeData.light(useMaterial3: true);
+    const ink = Color(0xFF0F172A);
+    const muted = Color(0xFF64748B);
+    const accent = Color(0xFF2563EB);
+    const hairline = Color(0xFFECEEF2);
+
     return MaterialApp(
       title: '021 Trading',
       debugShowCheckedModeBanner: false,
       theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2962FF), // Electric Blue accent
-          primary: const Color(0xFF2962FF),
-          surface: const Color(0xFF1E222D), // Lighter dark cards
-          brightness: Brightness.dark,
+          seedColor: accent,
+          primary: accent,
+          surface: Colors.white,
+          brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFF121826), // Deep navy / charcoal background
-        canvasColor: const Color(0xFF121826),
-        cardColor: const Color(0xFF1E222D),
+        scaffoldBackgroundColor: Colors.white,
+        canvasColor: Colors.white,
+        cardColor: const Color(0xFFF8FAFC),
+        dividerColor: hairline,
+        dividerTheme: const DividerThemeData(
+          color: hairline,
+          thickness: 1,
+          space: 1,
+        ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF121826),
-          foregroundColor: Colors.white,
+          backgroundColor: Colors.white,
+          foregroundColor: ink,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          scrolledUnderElevation: 0,
           centerTitle: false,
+          titleSpacing: 20,
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: const Color(0xFF1E222D),
-          indicatorColor: const Color(0xFF2962FF).withValues(alpha: 0.2),
-          labelTextStyle: WidgetStateProperty.all(
-            const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Colors.white70),
+          height: 64,
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: accent.withValues(alpha: 0.1),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const IconThemeData(color: accent, size: 22);
+            }
+            return const IconThemeData(color: muted, size: 22);
+          }),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+                color: accent,
+                letterSpacing: 0.1,
+              );
+            }
+            return const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 11,
+              color: muted,
+              letterSpacing: 0.1,
+            );
+          }),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: hairline),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: ink,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         textTheme: baseTheme.textTheme.apply(
           fontFamily: GoogleFonts.inter().fontFamily,
-          bodyColor: Colors.white,
-          displayColor: Colors.white,
+          bodyColor: ink,
+          displayColor: ink,
         ),
       ),
       home: const HomeScreen(),
