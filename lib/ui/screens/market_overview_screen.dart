@@ -47,15 +47,6 @@ class _MarketOverviewScreenState extends ConsumerState<MarketOverviewScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, size: 22),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No new notifications')),
-              );
-            },
-            tooltip: 'Notifications',
-          ),
-          IconButton(
             icon: const Icon(Icons.tune_rounded, size: 22),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsDebugScreen()));

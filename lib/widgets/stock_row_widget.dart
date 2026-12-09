@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,23 +25,13 @@ class StockRowWidget extends ConsumerStatefulWidget {
   ConsumerState<StockRowWidget> createState() => _StockRowWidgetState();
 }
 
-class _StockRowWidgetState extends ConsumerState<StockRowWidget>
-    with SingleTickerProviderStateMixin {
+class _StockRowWidgetState extends ConsumerState<StockRowWidget> {
   Color? _flashColor;
-  late AnimationController _animController;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 350),
-    );
-  }
+  Timer? _flashTimer;
 
   @override
   void dispose() {
-    _animController.dispose();
+    _flashTimer?.cancel();
     super.dispose();
   }
 
@@ -50,11 +41,12 @@ class _StockRowWidgetState extends ConsumerState<StockRowWidget>
         ? const Color(0xFF16A34A).withValues(alpha: 0.08)
         : const Color(0xFFDC2626).withValues(alpha: 0.08);
 
+    _flashTimer?.cancel();
     setState(() {
       _flashColor = color;
     });
 
-    _animController.forward(from: 0.0).then((_) {
+    _flashTimer = Timer(const Duration(milliseconds: 350), () {
       if (mounted) {
         setState(() {
           _flashColor = null;

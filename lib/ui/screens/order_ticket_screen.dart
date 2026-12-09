@@ -307,7 +307,19 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                         filled: true,
                         fillColor: const Color(0xFFF8FAFC),
                       ),
-                      onChanged: (_) => setState(() => _errorText = null),
+                      onChanged: (value) {
+                        final trimmed = value.trim();
+                        if (trimmed.isEmpty) {
+                          setState(() => _errorText = null);
+                          return;
+                        }
+                        final parsed = int.tryParse(trimmed);
+                        setState(() {
+                          _errorText = (parsed == null || parsed <= 0)
+                              ? 'Please enter a valid positive whole quantity.'
+                              : null;
+                        });
+                      },
                     ),
                     const SizedBox(height: 16),
 

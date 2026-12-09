@@ -59,6 +59,8 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         quantity: h.quantity,
         avgPrice: h.averagePrice,
         ltp: quote.ltp,
+        currentPaise: currentPaise,
+        pnlPaise: pnlPaise,
         currentValue: currentPaise / 100.0,
         pnl: pnlPaise / 100.0,
         pnlPercent: pnlPercent,
@@ -66,18 +68,20 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     }).toList();
 
     enrichedHoldings.sort((a, b) {
+      int cmp;
       switch (_sortOption) {
         case SortOption.pnlDesc:
-          return b.pnl.compareTo(a.pnl);
+          cmp = b.pnlPaise.compareTo(a.pnlPaise);
         case SortOption.pnlAsc:
-          return a.pnl.compareTo(b.pnl);
+          cmp = a.pnlPaise.compareTo(b.pnlPaise);
         case SortOption.valueDesc:
-          return b.currentValue.compareTo(a.currentValue);
+          cmp = b.currentPaise.compareTo(a.currentPaise);
         case SortOption.valueAsc:
-          return a.currentValue.compareTo(b.currentValue);
+          cmp = a.currentPaise.compareTo(b.currentPaise);
         case SortOption.symbolAsc:
-          return a.symbol.compareTo(b.symbol);
+          cmp = a.symbol.compareTo(b.symbol);
       }
+      return cmp != 0 ? cmp : a.symbol.compareTo(b.symbol);
     });
 
     final totalInvested = totalInvestedPaise / 100.0;
@@ -354,6 +358,8 @@ class _EnrichedHolding {
   final int quantity;
   final double avgPrice;
   final double ltp;
+  final int currentPaise;
+  final int pnlPaise;
   final double currentValue;
   final double pnl;
   final double pnlPercent;
@@ -363,6 +369,8 @@ class _EnrichedHolding {
     required this.quantity,
     required this.avgPrice,
     required this.ltp,
+    required this.currentPaise,
+    required this.pnlPaise,
     required this.currentValue,
     required this.pnl,
     required this.pnlPercent,
