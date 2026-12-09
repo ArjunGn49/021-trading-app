@@ -202,7 +202,6 @@ class PortfolioNotifier extends Notifier<PortfolioState> {
         orders: updatedOrders,
         lastError: null,
       );
-      ref.read(unseenPortfolioCountProvider.notifier).increment();
       _persist();
       return newOrder;
     }

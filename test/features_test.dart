@@ -355,5 +355,26 @@ void main() {
     badges = tester.widgetList<Badge>(find.byType(Badge)).toList();
     expect(badges.every((b) => !b.isLabelVisible), isTrue);
     expect(find.text('Holdings (1)'), findsOneWidget);
+
+    // Selling from Watchlists does not show the Portfolio badge
+    await tester.tap(find.text('Watchlists'));
+    await tester.pump();
+    await tester.tap(find.text('RELIANCE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('SELL'));
+    await tester.pump();
+    await tester.tap(find.text('SELL 1 SHARES'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Sell Order Executed'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    badges = tester.widgetList<Badge>(find.byType(Badge)).toList();
+    expect(badges.every((b) => !b.isLabelVisible), isTrue);
   });
 }
