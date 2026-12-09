@@ -25,7 +25,7 @@ class TickbookApp extends StatelessWidget {
     const hairline = Color(0xFFECEEF2);
 
     return MaterialApp(
-      title: '021 Trading',
+      title: 'Tickbook',
       debugShowCheckedModeBanner: false,
       theme: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(

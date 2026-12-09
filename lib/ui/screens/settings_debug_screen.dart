@@ -205,7 +205,7 @@ class SettingsDebugScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('021 Trading', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+                    Text('Tickbook', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
                     SizedBox(height: 2),
                     Text('v1.0.0 · Flutter & Riverpod', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
                   ],
