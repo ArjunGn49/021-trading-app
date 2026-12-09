@@ -195,13 +195,21 @@ void main() {
     await tester.pump();
 
     expect(find.text('₹1650.00'), findsAtLeastNWidgets(2));
+    // With ₹1,000,000 balance at ₹1650.00/share -> 606 shares buyable
+    expect(find.text('Max Buyable'), findsOneWidget);
+    expect(find.text('606 shares'), findsOneWidget);
 
-    // Live LTP tick while ticket is open updates price & order value
+    // Live LTP tick while ticket is open updates price, order value, and max buyable qty
     controller.add({
       'INFY': initialQuote.copyWith(ltp: 1700.25, direction: PriceDirection.up),
     });
     await tester.pump();
     expect(find.text('₹1700.25'), findsAtLeastNWidgets(2));
+    // ₹1,000,000 / ₹1700.25 -> 588 shares buyable; tapping Max Buyable fills quantity
+    expect(find.text('588 shares'), findsOneWidget);
+    await tester.tap(find.text('588 shares'));
+    await tester.pump();
+    expect(find.text('BUY 588 SHARES'), findsOneWidget);
 
     // Fractional quantity shows inline error and blocks submit
     await tester.enterText(find.byType(TextField), '1.5');

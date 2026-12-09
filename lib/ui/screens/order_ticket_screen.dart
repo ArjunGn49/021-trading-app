@@ -91,9 +91,13 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     final holding = portfolioState.holdings.where((h) => h.symbol == widget.symbol).firstOrNull;
 
     final ltp = quote.ltp;
+    final ltpPaise = (ltp * 100).round();
+    final walletPaise = (portfolioState.walletBalance * 100).round();
+    final maxBuyQty = ltpPaise > 0 ? walletPaise ~/ ltpPaise : 0;
+
     final parsedQty = int.tryParse(_quantityController.text.trim());
     final qty = (parsedQty != null && parsedQty > 0) ? parsedQty : 0;
-    final orderValue = (qty * (ltp * 100).round()) / 100.0;
+    final orderValue = (qty * ltpPaise) / 100.0;
     final isBuy = _side == OrderSide.buy;
     final quoteColor = quote.change >= 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
     final activeSideColor = isBuy ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
@@ -308,6 +312,30 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                                 ? '₹${portfolioState.walletBalance.toStringAsFixed(2)}'
                                 : '${holding?.quantity ?? 0} shares',
                           ),
+                          if (isBuy) ...[
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: Divider(height: 1, color: Color(0xFFECEEF2)),
+                            ),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: maxBuyQty > 0
+                                  ? () {
+                                      setState(() {
+                                        _quantityController.text = maxBuyQty.toString();
+                                        _errorText = null;
+                                      });
+                                    }
+                                  : null,
+                              child: _SummaryRow(
+                                label: 'Max Buyable',
+                                value: '$maxBuyQty ${maxBuyQty == 1 ? 'share' : 'shares'}',
+                                valueColor: maxBuyQty > 0
+                                    ? const Color(0xFF2563EB)
+                                    : const Color(0xFFDC2626),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -430,11 +458,13 @@ class _SummaryRow extends StatelessWidget {
   final String label;
   final String value;
   final bool isBold;
+  final Color? valueColor;
 
   const _SummaryRow({
     required this.label,
     required this.value,
     this.isBold = false,
+    this.valueColor,
   });
 
   @override
@@ -456,7 +486,7 @@ class _SummaryRow extends StatelessWidget {
             style: TextStyle(
               fontSize: isBold ? 16 : 13,
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
-              color: isBold ? const Color(0xFF0F172A) : const Color(0xFF334155),
+              color: valueColor ?? (isBold ? const Color(0xFF0F172A) : const Color(0xFF334155)),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
